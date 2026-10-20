@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Domain\Loan\Actions\QueueOverdueLoanReminderAction;
+use App\Domain\Loan\Models\Loan;
 use App\Domain\Loan\Queries\LoanReportQuery;
 use App\Exports\OverdueLoansExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Report\OverdueLoanReportRequest;
 use App\Http\Resources\LoanReportResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,5 +68,22 @@ class ReportController extends Controller
             ),
             'overdue-loans-'.now()->format('Y-m-d').'.xlsx',
         );
+    }
+
+    public function queueOverdueReminder(Loan $loan, QueueOverdueLoanReminderAction $action): JsonResponse
+    {
+        $queued = $action->execute(
+            loanId: (int) $loan->getKey(),
+        );
+
+        if (! $queued) {
+            return response()->json([
+                'message' => 'This loan is no longer eligible for an overdue reminder.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'Reminder email queued for delivery.',
+        ], 202);
     }
 }

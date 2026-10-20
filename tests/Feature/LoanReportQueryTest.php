@@ -47,6 +47,25 @@ it('returns only overdue loans', function (): void {
         ->toBeTrue();
 });
 
+it('keeps report resource relationships eager loaded', function (): void {
+    Loan::factory()->create([
+        'due_at' => now()->subDay(),
+        'return_requested_at' => null,
+        'returned_at' => null,
+    ]);
+
+    $loan = app(LoanReportQuery::class)
+        ->overdue()
+        ->firstOrFail();
+
+    expect($loan->relationLoaded('member'))
+        ->toBeTrue()
+        ->and($loan->member->relationLoaded('user'))
+        ->toBeTrue()
+        ->and($loan->relationLoaded('book'))
+        ->toBeTrue();
+});
+
 it('filters overdue loans by search text', function (): void {
     $matchingLoan = Loan::factory()
         ->for(

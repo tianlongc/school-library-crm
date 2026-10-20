@@ -8,6 +8,7 @@ use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
 use App\Shared\Queries\TableQuery;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
@@ -57,10 +58,7 @@ class LoanQuery extends TableQuery
             )
             ->when(
                 $status === LoanStatus::Overdue,
-                fn (Builder $query) => $query
-                    ->whereNull('returned_at')
-                    ->whereNull('return_requested_at')
-                    ->where('due_at', '<', now())
+                fn (Builder $query): Builder => $this->applyOverdueConstraints($query),
             )
             ->when(
                 $status === LoanStatus::Returned,
@@ -121,5 +119,29 @@ class LoanQuery extends TableQuery
     protected function tieBreaker(): string
     {
         return 'loans.id';
+    }
+
+    public function overdue(?CarbonInterface $dueAtOrAfter = null): Builder
+    {
+        return $this->applyOverdueConstraints(
+            query: Loan::query(),
+            dueAtOrAfter: $dueAtOrAfter,
+        );
+    }
+
+    private function applyOverdueConstraints(Builder $query, ?CarbonInterface $dueAtOrAfter = null): Builder
+    {
+        return $query
+            ->whereNull('returned_at')
+            ->whereNull('return_requested_at')
+            ->where('due_at', '<', now())
+            ->when(
+                $dueAtOrAfter !== null,
+                fn (Builder $query): Builder => $query->where(
+                    'due_at',
+                    '>=',
+                    $dueAtOrAfter,
+                ),
+            );
     }
 }

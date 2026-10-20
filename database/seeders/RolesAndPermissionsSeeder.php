@@ -43,6 +43,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'loans.issue',
             'loans.return',
             'loans.renew',
+            'loans.send-reminders',
             'community.posts.moderate',
             'reports.view',
             'reports.export',

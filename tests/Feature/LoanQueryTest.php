@@ -7,12 +7,32 @@ use App\Domain\Loan\Models\LoanRenewal;
 use App\Domain\Loan\Queries\LoanQuery;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
+use Carbon\CarbonInterface;
 
 beforeEach(function () {
     $this->loanQuery = app(LoanQuery::class);
 });
 
 describe('loan query', function () {
+    it('persists the first reminder queue time as a nullable datetime', function (): void {
+        $loan = Loan::factory()->create();
+
+        expect($loan->fresh()->overdue_reminder_queued_at)->toBeNull();
+
+        $queuedAt = now()->startOfSecond();
+
+        $loan->forceFill([
+            'overdue_reminder_queued_at' => $queuedAt,
+        ])->save();
+
+        $storedQueuedAt = $loan->fresh()->overdue_reminder_queued_at;
+
+        expect($storedQueuedAt)
+            ->toBeInstanceOf(CarbonInterface::class)
+            ->and($storedQueuedAt->equalTo($queuedAt))
+            ->toBeTrue();
+    });
+
     it('returns ten loans per page by default', function () {
         Loan::factory()->count(13)->create();
 
@@ -180,6 +200,84 @@ describe('loan query', function () {
             ->toBe(1)
             ->and($loans->first()->is($overdueLoan))
             ->toBeTrue();
+    });
+
+    describe('overdue builder', function () {
+        beforeEach(function (): void {
+            $this->travelTo(now()->setTime(12, 0));
+        });
+
+        afterEach(function (): void {
+            $this->travelBack();
+        });
+
+        it('returns only overdue loans eligible for reminders', function (): void {
+            $eligibleLoan = Loan::factory()->create([
+                'due_at' => now()->subDay(),
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+
+            Loan::factory()->create([
+                'due_at' => now()->addDay(),
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+
+            Loan::factory()->create([
+                'due_at' => now()->subDay(),
+                'return_requested_at' => now()->subHour(),
+                'returned_at' => null,
+            ]);
+
+            Loan::factory()->create([
+                'due_at' => now()->subDay(),
+                'return_requested_at' => null,
+                'returned_at' => now()->subHour(),
+            ]);
+
+            $loans = $this->loanQuery->overdue()->get();
+
+            expect($loans)
+                ->toHaveCount(1)
+                ->and($loans->first()->is($eligibleLoan))
+                ->toBeTrue();
+        });
+
+        it('includes a loan due exactly at the cutover and excludes earlier due dates', function (): void {
+            $cutover = now()->subDays(2);
+            $loanBeforeCutover = Loan::factory()->create([
+                'due_at' => $cutover->copy()->subDay(),
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+            $loanAtCutover = Loan::factory()->create([
+                'due_at' => $cutover,
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+            $loanAfterCutover = Loan::factory()->create([
+                'due_at' => $cutover->copy()->addDay(),
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+            $notYetOverdueLoan = Loan::factory()->create([
+                'due_at' => now()->addDay(),
+                'return_requested_at' => null,
+                'returned_at' => null,
+            ]);
+
+            $loanIds = $this->loanQuery
+                ->overdue($cutover)
+                ->get()
+                ->modelKeys();
+
+            expect($loanIds)
+                ->toContain($loanAtCutover->getKey())
+                ->toContain($loanAfterCutover->getKey())
+                ->not->toContain($loanBeforeCutover->getKey())
+                ->not->toContain($notYetOverdueLoan->getKey());
+        });
     });
 
     it('filters returned loans', function () {

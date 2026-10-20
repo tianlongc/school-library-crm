@@ -30,6 +30,7 @@ class Loan extends Model
             'due_at' => 'datetime',
             'return_requested_at' => 'datetime',
             'returned_at' => 'datetime',
+            'overdue_reminder_queued_at' => 'datetime',
         ];
     }
 

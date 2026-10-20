@@ -180,5 +180,9 @@ Route::middleware(['auth', 'can:workspace.access'])
                 Route::get('/overdue/export', 'overdueExport')
                     ->middleware('can:reports.export')
                     ->name('overdue.export');
+
+                Route::post('/overdue/{loan}/reminder', 'queueOverdueReminder')
+                    ->middleware('can:loans.send-reminders')
+                    ->name('overdue.reminder');
             });
     });

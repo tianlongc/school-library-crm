@@ -2,6 +2,7 @@ import PageHeader from "@/Components/PageHeader";
 import TableSearchInput from "@/Components/Tables/TableSearchInput";
 import { useServerTable } from "@/Components/Tables/useServerTable";
 import StaffLayout from "@/Layouts/StaffLayout";
+import { jsonRequest } from '@/Utils/jsonRequest';
 import { getRequestErrorMessage } from "@/Utils/requestErrorMessage";
 import { DownloadOutlined } from "@ant-design/icons";
 import { Head, usePage } from '@inertiajs/react';
@@ -12,7 +13,7 @@ import {
     Card,
     DatePicker,
 } from 'antd';
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import OverdueLoanTable from "./Components/OverdueLoanTable";
 
 export default function Overdue({
@@ -20,7 +21,8 @@ export default function Overdue({
     loans: initialLoans
 }) {
     const { auth } = usePage().props;
-    const { message } = AntdApp.useApp();
+    const { message, modal } = AntdApp.useApp();
+    const [sendingLoanId, setSendingLoanId] = useState(null);
 
     const {
         error,
@@ -71,6 +73,48 @@ export default function Overdue({
                 to: filters.to ?? '',
             }),
         );
+    };
+
+    const confirmSendReminder = (loan) => {
+        if (!auth.can.sendOverdueReminders || sendingLoanId !== null) {
+            return;
+        }
+
+        modal.confirm({
+            title: 'Send overdue reminder?',
+            content:
+                'Queue an email reminder to ' +
+                loan.member.name +
+                ' about ' +
+                loan.book.title +
+                '?',
+            okText: 'Queue reminder',
+            cancelText: 'Cancel',
+            async onOk() {
+                setSendingLoanId(loan.id);
+
+                try {
+                    const payload = await jsonRequest({
+                        url: route('staff.reports.overdue.reminder', loan.id),
+                        method: 'POST',
+                    });
+
+                    message.success(payload.message);
+                    await refresh();
+                } catch (requestError) {
+                    message.error(
+                        getRequestErrorMessage(
+                            requestError,
+                            'The reminder could not be queued. Try again.',
+                        ),
+                    );
+
+                    throw requestError;
+                } finally {
+                    setSendingLoanId(null);
+                }
+            },
+        });
     };
 
     return (
@@ -134,11 +178,14 @@ export default function Overdue({
                 }}
             >
                 <OverdueLoanTable
+                    canSendReminders={auth.can.sendOverdueReminders}
                     filters={filters}
                     loading={loading}
                     loans={loans.data}
                     meta={loans.meta}
+                    sendingLoanId={sendingLoanId}
                     onPageChange={handlePageChange}
+                    onSendReminder={confirmSendReminder}
                     onTableChange={handleTableChange}
                 />
             </Card>
