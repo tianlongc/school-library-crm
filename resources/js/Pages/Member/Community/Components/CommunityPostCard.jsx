@@ -19,6 +19,7 @@ import {
     formatCommunityDate,
     formatCommunityTimestamp,
 } from '../Utils/formatCommunityDate';
+import CommunityReasonModal from '@/Components/CommunityReasonModal';
 
 export default function CommunityPostCard({
     bookOptions,
@@ -30,10 +31,24 @@ export default function CommunityPostCard({
     const [currentPost, setCurrentPost] = useState(post);
     const [deleting, setDeleting] = useState(false);
     const [editing, setEditing] = useState(false);
+    const [reportTarget, setReportTarget] = useState(null);
 
     useEffect(() => {
         setCurrentPost(post);
     }, [post]);
+
+    const reportPost = async (reason, commentId = null) => {
+        await jsonRequest({
+            url: route('member.community.posts.report', currentPost.id),
+            method: 'POST',
+            data: {
+                reason,
+                comment_id: commentId,
+            },
+        });
+
+        message.success('Report submitted for staff review.');
+    };
 
     const deletePost = async () => {
         setDeleting(true);
@@ -65,6 +80,11 @@ export default function CommunityPostCard({
     };
 
     const handlePostAction = ({ key }) => {
+        if (key === 'report') {
+            setReportTarget({ commentId: null });
+            return;
+        }
+
         if (key === 'edit') {
             setEditing(true);
 
@@ -86,6 +106,10 @@ export default function CommunityPostCard({
     };
 
     const postActionItems = [
+        currentPost.can?.comment && {
+            key: 'report',
+            label: 'Report post',
+        },
         currentPost.can?.update && {
             key: 'edit',
             label: 'Edit post',
@@ -241,7 +265,10 @@ export default function CommunityPostCard({
                         </div>
                     )}
 
-                    <CommunityPostActionBar post={currentPost} />
+                    <CommunityPostActionBar
+                        post={currentPost}
+                        onReportComment={(comment) => setReportTarget({ commentId: comment.id })}
+                    />
                 </div>
             </Card>
 
@@ -252,6 +279,14 @@ export default function CommunityPostCard({
                 onCancel={() => setEditing(false)}
                 onSaved={handlePostSaved}
             />
+            {reportTarget && (
+                <CommunityReasonModal
+                    title={reportTarget.commentId ? 'Report comment' : 'Report post'}
+                    submitText="Submit report"
+                    onSubmit={(reason) => reportPost(reason, reportTarget.commentId)}
+                    onCancel={() => setReportTarget(null)}
+                />
+            )}
         </div>
     );
 }

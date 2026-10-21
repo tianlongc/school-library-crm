@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                     'renewLoans' => $user?->can('loans.renew') ?? false,
                     'sendOverdueReminders' => $user?->can('loans.send-reminders') ?? false,
                     'viewReports' => $user?->can('reports.view') ?? false,
+                    'moderateCommunity' => $user?->can('community.posts.moderate') ?? false,
                     'exportReports' => $user?->can('reports.export') ?? false,
                 ],
             ],

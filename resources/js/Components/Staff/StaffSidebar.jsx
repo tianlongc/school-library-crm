@@ -79,6 +79,12 @@ export default function StaffSidebar({ onNavigate }) {
         ...(auth.can.viewAdminDashboard ? [adminNavigation] : []),
         ...(auth.can.viewCms ? [cmsNavigation] : []),
         ...(auth.can.viewReports ? [reportsNavigation] : []),
+        ...(auth.can.moderateCommunity ? [{
+            key: 'staff.community.reports.index',
+            label: 'Community reports',
+            icon: <TeamOutlined />,
+            active: 'staff.community.reports.*',
+        }] : []),
     ];
     const selectedNavigation = navigation.find((item) =>
         route().current(item.active),
@@ -87,10 +93,7 @@ export default function StaffSidebar({ onNavigate }) {
         ? ['profile.edit']
         : [];
 
-    const navigationItems = navigation.map((item) => ({
-        ...item,
-        label: <Link href={route(item.key)} onClick={onNavigate}>{item.label}</Link>,
-    }));
+    const navigationItems = navigation.map(({ key, label, icon }) => ({ key, label, icon }));
 
     return (
         <div className="staff-sidebar">
@@ -112,6 +115,10 @@ export default function StaffSidebar({ onNavigate }) {
                 className="staff-navigation"
                 items={navigationItems}
                 mode="inline"
+                onClick={({ key }) => {
+                    router.get(route(key));
+                    onNavigate?.();
+                }}
                 selectedKeys={selectedNavigation ? [selectedNavigation.key] : []}
                 theme="dark"
             />

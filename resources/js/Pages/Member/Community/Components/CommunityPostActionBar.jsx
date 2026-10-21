@@ -42,7 +42,7 @@ async function copyCommunityShareUrl(value) {
     }
 }
 
-export default function CommunityPostActionBar({ post }) {
+export default function CommunityPostActionBar({ post, onReportComment }) {
     const { message } = AntdApp.useApp();
 
     const [currentPost, setCurrentPost] = useState(post);
@@ -330,9 +330,14 @@ export default function CommunityPostActionBar({ post }) {
                                             </Typography.Text>
                                         </div>
 
-                                        <Typography.Paragraph className="mb-0 mt-1">
+                                        <Typography.Paragraph className="mb-0 mt-1 whitespace-pre-wrap break-words">
                                             {comment.body}
                                         </Typography.Paragraph>
+                                        {currentPost.can?.comment && onReportComment && (
+                                            <Button type="link" size="small" onClick={() => onReportComment(comment)}>
+                                                Report comment
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
                             ))}

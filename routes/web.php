@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\Member\CommunityPostController;
 use App\Http\Controllers\Member\MemberBookController;
 use App\Http\Controllers\Member\MemberDashboardController;
@@ -62,6 +63,8 @@ Route::middleware('auth')
         Route::post('/loans/{loan}/return-request', [LoanController::class, 'requestReturn'])
             ->name('loans.request-return');
 
+        Route::post('/community/posts/{post}/report', [CommunityReportController::class, 'store'])->middleware(['can:community.posts.comment', 'throttle:5,1'])->name('community.posts.report');
+
         Route::controller(CommunityPostController::class)
             ->prefix('community')
             ->name('community.')
@@ -114,6 +117,12 @@ Route::middleware(['auth', 'can:workspace.access'])
     ->name('staff.')
     ->group(function (): void {
         Route::get('/', StaffDashboardController::class)->name('dashboard');
+
+        Route::controller(CommunityReportController::class)
+            ->middleware('can:community.posts.moderate')->group(function (): void {
+                Route::get('/community/reports', 'index')->name('community.reports.index');
+                Route::post('/community/reports/{report}/resolve', 'resolve')->name('community.reports.resolve');
+            });
 
         Route::controller(BookController::class)
             ->prefix('books')

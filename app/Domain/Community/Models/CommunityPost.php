@@ -52,7 +52,7 @@ class CommunityPost extends Model implements HasMedia
 
     public function comments(): HasMany
     {
-        return $this->hasMany(CommunityPostComment::class);
+        return $this->hasMany(CommunityPostComment::class)->whereNull('hidden_at');
     }
 
     public function likes(): HasMany
