@@ -100,7 +100,9 @@ Route::middleware(['auth', 'can:admin.dashboard.view'])
                 Route::get('/preview', 'preview')->middleware('can:cms.view')->name('preview');
                 Route::post('/content', 'updateContent')->middleware('can:cms.update')->name('content.update');
                 Route::post('/media', 'storeMedia')->middleware('can:cms.update')->name('media.store');
-                Route::post('/publish', 'publish')->middleware('can:cms.update')->name('publish');
+                Route::get('/revisions', 'revisions')->middleware('can:cms.view')->name('revisions.index');
+                Route::post('/revisions/{revision}/restore', 'restore')->middleware('can:cms.update')->name('revisions.restore');
+                Route::post('/publish', 'publish')->middleware('can:cms.publish')->name('publish');
             });
     });
 

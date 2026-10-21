@@ -30,6 +30,9 @@ class CmsPageResource extends JsonResource
                 ],
             ),
             'updated_at' => $this->updated_at?->toISOString(),
+            'version' => $this->version,
+            'can_publish' => $request->user()?->can('cms.publish') ?? false,
+            'can_update' => $request->user()?->can('cms.update') ?? false,
         ];
     }
 }

@@ -79,6 +79,7 @@ class UpdateCmsPageContentRequest extends FormRequest
             'content.blocks.*.data.book_ids.*' => ['required', 'integer', 'distinct', 'exists:books,id'],
             'content.blocks.*.data.media_uuid' => ['nullable', 'string', 'uuid'],
             'content.blocks.*.data.alt' => ['nullable', 'string', 'max:255'],
+            'expected_version' => ['required', 'integer', 'min:0'],
         ];
     }
 

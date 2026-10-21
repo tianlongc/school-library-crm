@@ -6,9 +6,10 @@ import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
 import { useCmsContentAutosave } from '@/Utils/useCmsContentAutosave';
 import { CheckCircleFilled, CloudSyncOutlined, EyeOutlined } from '@ant-design/icons';
 import { Head } from '@inertiajs/react';
-import { App as AntdApp, Button, Flex, Typography } from 'antd';
+import { Alert, App as AntdApp, Button, Flex, Typography } from 'antd';
 import { useState } from 'react';
 import CmsPageBuilder from './Components/CmsPageBuilder';
+import CmsRevisionHistory from './Components/CmsRevisionHistory';
 
 const autosaveLabels = {
     error: { label: 'Autosave failed' },
@@ -24,7 +25,12 @@ export default function Builder({ bookOptions = [], page }) {
     const [publishedContent, setPublishedContent] = useState(() => normalizeCmsDocument(page.published_content));
     const [publishedAt, setPublishedAt] = useState(page.published_at);
     const [publishing, setPublishing] = useState(false);
-    const { saveNow, status } = useCmsContentAutosave({ content });
+    const [restoring, setRestoring] = useState(false);
+    const [historyOpen, setHistoryOpen] = useState(false);
+    const busy = publishing || restoring;
+    const { saveNow, status, getVersion, acceptVersion, acceptContent, conflicted, markConflict } = useCmsContentAutosave({
+        content, initialVersion: page.version, enabled: page.can_update, paused: busy,
+    });
     const autosave = autosaveLabels[status];
     const hasUnpublishedChanges =
         !publishedAt || JSON.stringify(content) !== JSON.stringify(publishedContent);
@@ -57,11 +63,16 @@ export default function Builder({ bookOptions = [], page }) {
                     const payload = await jsonRequest({
                         url: route('admin.cms.publish'),
                         method: 'POST',
+                        data: { expected_version: getVersion() },
                     });
+                    acceptVersion(payload.page.version);
                     setPublishedContent(normalizeCmsDocument(payload.page.published_content));
                     setPublishedAt(payload.page.published_at);
                     message.success(payload.message);
                 } catch (error) {
+                    if (error.status === 409) {
+                        markConflict();
+                    }
                     message.error(getRequestErrorMessage(error, 'The student portal could not be published.'));
                     throw error;
                 } finally {
@@ -69,6 +80,29 @@ export default function Builder({ bookOptions = [], page }) {
                 }
             },
         });
+    };
+
+    const restore = async (revision) => {
+        setRestoring(true);
+        try {
+            await saveNow();
+            const payload = await jsonRequest({
+                url: route('admin.cms.revisions.restore', revision.id),
+                method: 'POST',
+                data: { expected_version: getVersion() },
+            });
+            const restoredContent = normalizeCmsDocument(payload.page.draft_content);
+            acceptContent(restoredContent, payload.page.version);
+            setContent(restoredContent);
+            message.success(payload.message);
+        } catch (error) {
+            if (error.status === 409) {
+                markConflict();
+            }
+            throw error;
+        } finally {
+            setRestoring(false);
+        }
     };
 
     return (
@@ -84,7 +118,7 @@ export default function Builder({ bookOptions = [], page }) {
                             {status === 'saved' ? <CheckCircleFilled /> : <CloudSyncOutlined />}
                             {autosave.label}
                         </span>
-                        {status === 'error' && (
+                        {status === 'error' && !conflicted && !busy && (
                             <Button
                                 onClick={() => void saveNow().catch((error) => {
                                     message.error(getRequestErrorMessage(error, 'The draft could not be saved. Try again.'));
@@ -100,13 +134,23 @@ export default function Builder({ bookOptions = [], page }) {
                         <Button href={route('admin.cms.preview')} icon={<EyeOutlined />} target="_blank">
                             Preview draft
                         </Button>
-                        <Button disabled={!hasUnpublishedChanges} loading={publishing} onClick={publish} type="primary">
+                        <Button disabled={busy} onClick={() => setHistoryOpen(true)}>Revision history</Button>
+                        <Button disabled={busy || conflicted || !hasUnpublishedChanges || !page.can_publish} loading={publishing} onClick={publish} type="primary">
                             Publish
                         </Button>
                     </Flex>
                 }
             />
-            <CmsPageBuilder bookOptions={bookOptions} content={content} onBeforeMediaUpload={saveNow} onChange={setContent} />
+            {conflicted && (
+                <Alert showIcon type="warning" title="Another editor changed this page. Reload to load the latest version. Unsaved changes in this tab will be lost."
+                    action={<Button onClick={() => window.location.reload()}>Reload page</Button>} style={{ marginBottom: 16 }} />
+            )}
+            <div inert={busy || conflicted || !page.can_update}>
+                <CmsPageBuilder bookOptions={bookOptions} content={content} onBeforeMediaUpload={saveNow} onChange={setContent} />
+            </div>
+            {historyOpen && (
+                <CmsRevisionHistory canRestore={page.can_update && !conflicted && !busy} onRestore={restore} onClose={() => setHistoryOpen(false)} />
+            )}
         </StaffLayout>
     );
 }

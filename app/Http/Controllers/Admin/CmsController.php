@@ -6,6 +6,7 @@ use App\Domain\Book\Queries\BookQuery;
 use App\Domain\Cms\Actions\PublishCmsPageAction;
 use App\Domain\Cms\Actions\UpdateCmsPageDraftAction;
 use App\Domain\Cms\Documents\CmsPageDocument;
+use App\Domain\Cms\Models\CmsPageRevision;
 use App\Domain\Cms\Queries\CmsPageQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\UpdateCmsPageContentRequest;
@@ -70,6 +71,7 @@ class CmsController extends Controller
             cmsPage: $cmsPageQuery->getStudentPortalHomepage(),
             content: $request->validated('content'),
             updatedBy: $request->user(),
+            expectedVersion: (int) $request->validated('expected_version'),
         );
 
         return response()->json([
@@ -83,13 +85,51 @@ class CmsController extends Controller
         CmsPageQuery $cmsPageQuery,
         PublishCmsPageAction $publishCmsPage,
     ): JsonResponse {
+        $validated = $request->validate([
+            'expected_version' => ['required', 'integer', 'min:0'],
+        ]);
+
         $page = $publishCmsPage->execute(
             cmsPage: $cmsPageQuery->getStudentPortalHomepage(),
             updatedBy: $request->user(),
+            expectedVersion: (int) $validated['expected_version'],
         );
 
         return response()->json([
             'message' => 'Student portal content published.',
+            'page' => CmsPageResource::make($page->load('updatedBy'))->resolve($request),
+        ]);
+    }
+
+    public function revisions(CmsPageQuery $query): JsonResponse
+    {
+        return response()->json(
+            $query->getStudentPortalHomepage()
+                ->revisions()
+                ->latest('id')
+                ->paginate(20),
+        );
+    }
+
+    public function restore(Request $request, CmsPageRevision $revision, CmsPageQuery $query, UpdateCmsPageDraftAction $saveDraft): JsonResponse
+    {
+        $validated = $request->validate([
+            'expected_version' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $page = $query->getStudentPortalHomepage();
+
+        abort_unless($revision->cms_page_id === $page->id, 404);
+
+        $page = $saveDraft->execute(
+            cmsPage: $page,
+            content: $revision->content,
+            updatedBy: $request->user(),
+            expectedVersion: (int) $validated['expected_version'],
+        );
+
+        return response()->json([
+            'message' => 'Revision restored to the draft. Review before publishing.',
             'page' => CmsPageResource::make($page->load('updatedBy'))->resolve($request),
         ]);
     }
