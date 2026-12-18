@@ -31,6 +31,7 @@ class Loan extends Model
             'return_requested_at' => 'datetime',
             'returned_at' => 'datetime',
             'overdue_reminder_queued_at' => 'datetime',
+            'overdue_reminder_last_queued_at' => 'datetime',
         ];
     }
 

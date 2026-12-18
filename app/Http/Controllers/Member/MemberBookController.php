@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Domain\Book\Models\Book;
 use App\Domain\Book\Queries\BookQuery;
 use App\Domain\Loan\Actions\BorrowBookAction;
+use App\Domain\Loan\Models\CirculationSetting;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Http\Controllers\Controller;
@@ -39,6 +40,7 @@ class MemberBookController extends Controller
                 'search' => $search,
             ],
             'borrowingEligibility' => $this->borrowingEligibility($member),
+            'circulationSettings' => CirculationSetting::current()->values(),
         ]);
     }
 
@@ -78,6 +80,14 @@ class MemberBookController extends Controller
             return [
                 'eligible' => false,
                 'message' => 'Return your overdue books before borrowing another book.',
+            ];
+        }
+
+        $limit = CirculationSetting::current()->max_outstanding_loans;
+        if ($limit !== null && $member->loans()->whereNull('returned_at')->count() >= $limit) {
+            return [
+                'eligible' => false,
+                'message' => "You have reached the limit of {$limit} outstanding loans. Pending returns count until staff confirms receipt.",
             ];
         }
 

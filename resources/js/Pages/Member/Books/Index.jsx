@@ -43,7 +43,7 @@ function BookCover({ book }) {
     );
 }
 
-export default function Index({ books, borrowingEligibility, filters }) {
+export default function Index({ books, borrowingEligibility, filters, circulationSettings }) {
     const { auth } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
     const [loading, setLoading] = useState(false);
@@ -75,7 +75,7 @@ export default function Index({ books, borrowingEligibility, filters }) {
             }
 
             router.get(route('member.books.index'), parameters, {
-                only: ['books', 'filters'],
+                only: ['books', 'filters', 'borrowingEligibility', 'circulationSettings'],
                 onCancelToken: (cancelToken) => {
                     currentCancelToken = cancelToken;
                     cancelTokenRef.current = cancelToken;
@@ -130,7 +130,7 @@ export default function Index({ books, borrowingEligibility, filters }) {
     const confirmBorrow = (book) => {
         modal.confirm({
             title: 'Borrow this book?',
-            content: `${book.title} will be due in 14 days.`,
+            content: `${book.title} will be due in ${circulationSettings.loan_period_days} days.`,
             okText: 'Borrow book',
             cancelText: 'Cancel',
             async onOk() {
@@ -144,7 +144,7 @@ export default function Index({ books, borrowingEligibility, filters }) {
 
                     message.success(payload.message);
                     router.reload({
-                        only: ['books', 'borrowingEligibility'],
+                        only: ['books', 'borrowingEligibility', 'circulationSettings'],
                     });
                 } catch (error) {
                     message.error(

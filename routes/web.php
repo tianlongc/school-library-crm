@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CirculationSettingsController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\CommunityReportController;
@@ -93,6 +94,16 @@ Route::middleware(['auth', 'can:admin.dashboard.view'])
                 Route::get('/', 'index')->middleware('can:users.view')->name('dashboard');
                 Route::post('/users/query', 'query')->middleware('can:users.view')->name('users.query');
                 Route::post('/{user}/role', 'updateRole')->name('users.role.update');
+            });
+
+        Route::controller(CirculationSettingsController::class)
+            ->middleware('can:circulation.settings.update')
+            ->prefix('circulation')
+            ->name('circulation.')
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'update')->name('update');
+                Route::get('/history', 'history')->name('history');
             });
 
         Route::controller(CmsController::class)

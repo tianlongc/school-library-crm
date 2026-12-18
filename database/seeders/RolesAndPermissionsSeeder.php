@@ -57,6 +57,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'cms.view',
             'cms.update',
             'cms.publish',
+            'circulation.settings.update',
         ];
 
         foreach ([...$memberPermissions, ...$staffPermissions, ...$adminPermissions] as $permission) {

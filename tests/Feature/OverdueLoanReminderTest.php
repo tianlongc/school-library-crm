@@ -7,8 +7,16 @@ use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
 use App\Mail\OverdueLoanReminder;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Mail\PendingMail;
+use Illuminate\Mail\SendQueuedMailable;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mime\RawMessage;
 
 test('example', function () {
     $response = $this->get('/');
@@ -120,8 +128,11 @@ describe('queue overdue loan reminder', function (): void {
     it('allows a manual reminder after an automatic reminder', function (): void {
         $action = app(QueueOverdueLoanReminderAction::class);
 
-        expect($action->execute($this->loan->id, automatic: true))->toBeTrue()
-            ->and($action->execute($this->loan->id))->toBeTrue();
+        expect($action->execute($this->loan->id, automatic: true))->toBeTrue();
+
+        $this->travel(1)->minutes();
+
+        expect($action->execute($this->loan->id))->toBeTrue();
 
         Mail::assertQueued(OverdueLoanReminder::class, 2);
     });
@@ -175,6 +186,203 @@ describe('queue overdue loan reminder', function (): void {
 
         expect($this->loan->fresh()->overdue_reminder_queued_at?->equalTo($firstQueuedAt))
             ->toBeTrue();
+    });
+});
+
+describe('reminder delivery refinements', function (): void {
+    beforeEach(function (): void {
+        $this->travelTo(now()->startOfSecond());
+        $this->loan = Loan::factory()->create([
+            'due_at' => now()->subDays(2),
+        ]);
+    });
+
+    afterEach(function (): void {
+        $this->travelBack();
+    });
+
+    it('does not deliver a queued reminder after the loan becomes ineligible', function (string $state): void {
+        $mail = (new OverdueLoanReminder($this->loan))->to($this->loan->member->user);
+        $job = serialize(new SendQueuedMailable($mail));
+
+        $this->loan->forceFill(match ($state) {
+            'returned' => ['returned_at' => now()],
+            'return requested' => ['return_requested_at' => now()],
+            'future due' => ['due_at' => now()->addDay()],
+            'due now' => ['due_at' => now()],
+        })->save();
+
+        $manager = app('mail.manager');
+        unserialize($job)->handle($manager);
+
+        expect($manager->mailer('array')->getSymfonyTransport()->messages())->toHaveCount(0);
+    })->with(['returned', 'return requested', 'future due', 'due now']);
+
+    it('delivers to the current registered email instead of a stale queued address', function (): void {
+        $mail = (new OverdueLoanReminder($this->loan))->to($this->loan->member->user);
+        $job = serialize(new SendQueuedMailable($mail));
+        $this->loan->member->user->update(['email' => 'new-address@example.test']);
+
+        $manager = app('mail.manager');
+        unserialize($job)->handle($manager);
+
+        $messages = $manager->mailer('array')->getSymfonyTransport()->messages();
+        expect($messages)->toHaveCount(1)
+            ->and($messages->first()->getOriginalMessage()->getTo()[0]->getAddress())
+            ->toBe('new-address@example.test');
+    });
+
+    it('blocks repeated manual requests until the per-loan cooldown expires', function (): void {
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        expect($action->execute($this->loan->id))->toBeTrue();
+
+        expect(fn () => $action->execute($this->loan->id))->toThrow(ValidationException::class);
+        Mail::assertQueuedCount(1);
+
+        $this->travel(60)->seconds();
+        expect($action->execute($this->loan->id))->toBeTrue();
+        expect(fn () => $action->execute($this->loan->id))->toThrow(ValidationException::class);
+        Mail::assertQueuedCount(2);
+    });
+
+    it('applies the cooldown to a manual request immediately after an automatic reminder', function (): void {
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        expect($action->execute($this->loan->id, automatic: true))->toBeTrue();
+
+        expect(fn () => $action->execute($this->loan->id))->toThrow(ValidationException::class);
+        Mail::assertQueuedCount(1);
+    });
+
+    it('allows only one claim when another request queues between the eligibility read and update', function (): void {
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        $interleaved = false;
+
+        DB::listen(function (QueryExecuted $query) use ($action, &$interleaved): void {
+            $sql = str_replace(['"', '`'], '', $query->sql);
+
+            if (! $interleaved && str_starts_with($sql, 'select * from loans ')) {
+                $interleaved = true;
+                $action->execute($this->loan->id);
+            }
+        });
+
+        expect(fn () => $action->execute($this->loan->id))->toThrow(ValidationException::class);
+        expect($interleaved)->toBeTrue();
+        Mail::assertQueuedCount(1);
+    });
+
+    it('releases the cooldown when queue dispatch fails so staff can retry immediately', function (): void {
+        $manager = app('mail.manager');
+        $pending = Mockery::mock(PendingMail::class);
+        $pending->shouldReceive('queue')->once()->andThrow(new RuntimeException('Queue unavailable.'));
+        Mail::shouldReceive('to')->once()->andReturn($pending);
+
+        $action = app(QueueOverdueLoanReminderAction::class);
+        expect(fn () => $action->execute($this->loan->id))->toThrow(RuntimeException::class);
+        expect($this->loan->fresh()->overdue_reminder_queued_at)->toBeNull()
+            ->and($this->loan->fresh()->overdue_reminder_last_queued_at)->toBeNull();
+
+        Mail::swap($manager);
+        Mail::fake();
+        expect($action->execute($this->loan->id))->toBeTrue();
+        Mail::assertQueuedCount(1);
+    });
+
+    it('retries the serialized message after a transport failure without queueing another reminder', function (): void {
+        $manager = app('mail.manager');
+        $transport = new class extends ArrayTransport
+        {
+            public int $attempts = 0;
+
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                if (++$this->attempts === 1) {
+                    throw new RuntimeException('Temporary mail failure.');
+                }
+
+                return parent::send($message, $envelope);
+            }
+        };
+        $manager->mailer('array')->setSymfonyTransport($transport);
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        $action->execute($this->loan->id, automatic: true);
+        $payload = serialize(new SendQueuedMailable(Mail::queued(OverdueLoanReminder::class)->first()));
+
+        expect(fn () => unserialize($payload)->handle($manager))->toThrow(RuntimeException::class);
+        expect($action->execute($this->loan->id, automatic: true))->toBeFalse();
+        unserialize($payload)->handle($manager);
+
+        expect($transport->messages())->toHaveCount(1)
+            ->and($transport->attempts)->toBe(2);
+        Mail::assertQueuedCount(1);
+    });
+
+    it('keeps a failed queued message recoverable without scheduling another automatic copy', function (): void {
+        $manager = app('mail.manager');
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        $action->execute($this->loan->id, automatic: true);
+        $mail = Mail::queued(OverdueLoanReminder::class)->first();
+        $job = unserialize(serialize(new SendQueuedMailable($mail)));
+
+        expect($job->tries)->toBe(3)
+            ->and($job->backoff())->toBe([60, 300]);
+
+        $job->failed(new RuntimeException('Mail transport unavailable.'));
+        expect($this->loan->fresh()->overdue_reminder_queued_at)->not->toBeNull()
+            ->and($action->execute($this->loan->id, automatic: true))->toBeFalse();
+
+        $job->handle($manager);
+        expect($manager->mailer('array')->getSymfonyTransport()->messages())->toHaveCount(1);
+    });
+
+    it('recovers a terminal worker failure through the standard failed-job retry command', function (): void {
+        config([
+            'queue.default' => 'database',
+            'queue.failed.database' => 'sqlite',
+        ]);
+        $manager = app('mail.manager');
+        $transport = new class extends ArrayTransport
+        {
+            public bool $unavailable = true;
+
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                if ($this->unavailable) {
+                    throw new RuntimeException('Mail unavailable on final attempt.');
+                }
+
+                return parent::send($message, $envelope);
+            }
+        };
+        $manager->mailer('array')->setSymfonyTransport($transport);
+        Mail::fake();
+        $action = app(QueueOverdueLoanReminderAction::class);
+        $action->execute($this->loan->id, automatic: true);
+        $mail = Mail::queued(OverdueLoanReminder::class)->first();
+        Mail::swap($manager);
+
+        // The test transaction never commits, so enqueue its captured message immediately.
+        $manager->mailer('array')->queue($mail->beforeCommit());
+        DB::table('jobs')->update(['attempts' => 2]);
+
+        $this->artisan('queue:work', ['connection' => 'database', '--once' => true, '--sleep' => 0])->assertSuccessful();
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 1);
+        expect($action->execute($this->loan->id, automatic: true))->toBeFalse();
+
+        $transport->unavailable = false;
+        $id = DB::table('failed_jobs')->value('uuid');
+        $this->artisan('queue:retry', ['id' => [$id]])->assertSuccessful();
+        $this->artisan('queue:work', ['connection' => 'database', '--once' => true, '--sleep' => 0])->assertSuccessful();
+
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+        expect($transport->messages())->toHaveCount(1);
     });
 });
 

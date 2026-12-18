@@ -22,11 +22,11 @@ import { useRef, useState } from 'react';
 
 const errorStatus = (message) => (message ? 'error' : undefined);
 
-export default function LoanForm({ onSuccess }) {
+export default function LoanForm({ onSuccess, defaultDueDate }) {
     const { clearErrors, data, errors, setData, setError } = useForm({
         member_number: '',
         isbn: '',
-        due_at: '',
+        due_at: defaultDueDate ?? '',
     });
     const [requestError, setRequestError] = useState('');
     const [submitting, setSubmitting] = useState(false);

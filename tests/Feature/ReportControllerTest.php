@@ -221,6 +221,18 @@ describe('staff overdue reminder endpoint', function (): void {
         Mail::assertQueued(OverdueLoanReminder::class, 2);
     });
 
+    it('blocks another staff member from immediately reminding the same loan', function (): void {
+        $url = route('staff.reports.overdue.reminder', $this->reminderLoan);
+        $this->actingAs(overdueReportUser())->postJson($url)->assertAccepted();
+
+        $this->actingAs(overdueReportUser('admin'))->postJson($url)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('reminder')
+            ->assertJsonPath('message', 'Please wait 60 seconds before sending another reminder for this loan.');
+
+        Mail::assertQueuedCount(1);
+    });
+
     it('shares the reminder permission with authorized staff pages', function (string $role): void {
         $this->actingAs(overdueReportUser($role))
             ->get(route('staff.reports.overdue'))

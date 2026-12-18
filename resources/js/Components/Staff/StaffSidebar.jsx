@@ -78,6 +78,12 @@ export default function StaffSidebar({ onNavigate }) {
         ...(auth.can.viewMembers ? [memberNavigation] : []),
         ...(auth.can.viewAdminDashboard ? [adminNavigation] : []),
         ...(auth.can.viewCms ? [cmsNavigation] : []),
+        ...(auth.can.manageCirculationSettings ? [{
+            key: 'admin.circulation.index',
+            label: 'Circulation rules',
+            icon: <ReadOutlined />,
+            active: 'admin.circulation.*',
+        }] : []),
         ...(auth.can.viewReports ? [reportsNavigation] : []),
         ...(auth.can.moderateCommunity ? [{
             key: 'staff.community.reports.index',

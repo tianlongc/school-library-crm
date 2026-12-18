@@ -8,6 +8,7 @@ use App\Domain\Loan\Actions\RenewLoanAction;
 use App\Domain\Loan\Actions\RequestLoanReturnAction;
 use App\Domain\Loan\Actions\ReturnLoanAction;
 use App\Domain\Loan\Enums\LoanStatus;
+use App\Domain\Loan\Models\CirculationSetting;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Loan\Queries\LoanQuery;
 use App\Domain\Member\Models\Member;
@@ -45,7 +46,7 @@ class LoanController extends Controller
         return Inertia::render('Staff/Loans/Index', [
             'loans' => fn () => LoanResource::collection(
                 $this->loanList($request, $loanQuery)
-            ),
+            )->additional(['meta' => ['circulation_settings' => CirculationSetting::current()->values()]]),
             'filters' => $request->filters(),
         ]);
     }
@@ -58,6 +59,7 @@ class LoanController extends Controller
             $this->loanList($request, $loanQuery)
         )->additional([
             'filters' => $request->filters(),
+            'meta' => ['circulation_settings' => CirculationSetting::current()->values()],
         ]);
     }
 
@@ -80,7 +82,9 @@ class LoanController extends Controller
     {
         Gate::authorize('create', Loan::class);
 
-        return Inertia::render('Staff/Loans/Create');
+        return Inertia::render('Staff/Loans/Create', [
+            'defaultDueDate' => now()->addDays(CirculationSetting::current()->loan_period_days)->toDateString(),
+        ]);
     }
 
     public function preview(PreviewLoanRequest $request): JsonResponse

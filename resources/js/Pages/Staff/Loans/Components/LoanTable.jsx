@@ -35,7 +35,7 @@ const formatDate = (value) =>
 const formatDateTime = (value) =>
     value ? dateTimeFormatter.format(new Date(value)) : '—';
 
-function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn }) {
+function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn, maxRenewals, renewalDays }) {
     if (loan.returned_at) {
         return <Typography.Text type="secondary">Complete</Typography.Text>;
     }
@@ -44,7 +44,7 @@ function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn }) {
     const isRenewable =
         canRenew &&
         loan.status === 'active' &&
-        (loan.renewal_count ?? 0) === 0;
+        (loan.renewal_count ?? 0) < maxRenewals;
 
     if (!isRenewable && !canReturn) {
         return <Typography.Text type="secondary">—</Typography.Text>;
@@ -53,7 +53,7 @@ function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn }) {
     return (
         <Space size={4} wrap>
             {isRenewable ? (
-                <Tooltip title="Extend the current due date by 14 days">
+                <Tooltip title={`Extend the current due date by ${renewalDays} days`}>
                     <Button
                         aria-label={`Renew ${loan.book.title} for ${loan.member.name}`}
                         icon={<RedoOutlined />}
@@ -105,6 +105,7 @@ export default function LoanTable({
     onReturn,
     onTableChange,
 }) {
+    const { max_renewals: maxRenewals, renewal_period_days: renewalDays } = meta.circulation_settings;
     const columns = useMemo(() => [
         {
             title: 'Member',
@@ -188,7 +189,7 @@ export default function LoanTable({
                             {statusLabels[loan.status] ?? 'Unknown'}
                         </Tag>
                         {loan.renewal_count > 0 ? (
-                            <Tag color="blue">Renewed once</Tag>
+                            <Tag color="blue">Renewed {loan.renewal_count} {loan.renewal_count === 1 ? 'time' : 'times'}</Tag>
                         ) : null}
                     </Space>
                 </Space>
@@ -238,6 +239,8 @@ export default function LoanTable({
             width: 230,
             render: (_, loan) => (
                 <LoanAction
+                    maxRenewals={maxRenewals}
+                    renewalDays={renewalDays}
                     canRenew={canRenew}
                     canReturn={canReturn}
                     loan={loan}
@@ -246,7 +249,7 @@ export default function LoanTable({
                 />
             ),
         },
-    ], [canRenew, canReturn, filters, onRenew, onReturn]);
+    ], [canRenew, canReturn, filters, onRenew, onReturn, maxRenewals, renewalDays]);
 
     const isFiltered = Boolean(filters.search?.trim() || filters.status);
 
@@ -266,7 +269,7 @@ export default function LoanTable({
                         { label: 'ISBN', value: loan.book.isbn },
                         ...(loan.return_requested_at && !loan.returned_at ? [{ label: 'Return requested', value: formatDateTime(loan.return_requested_at) }] : []),
                     ]}
-                    actions={<LoanAction canRenew={canRenew} canReturn={canReturn} loan={loan} onRenew={onRenew} onReturn={onReturn} />}
+                    actions={<LoanAction canRenew={canRenew} canReturn={canReturn} loan={loan} onRenew={onRenew} onReturn={onReturn} maxRenewals={maxRenewals} renewalDays={renewalDays} />}
                 />
             )}
             emptyText={

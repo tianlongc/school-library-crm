@@ -60,12 +60,13 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
     }, [failureCount, loading, refreshSilently]);
 
     const confirmRenew = (loan) => {
+        const rules = loans.meta.circulation_settings;
         modal.confirm({
             title: 'Renew this loan?',
             content: `${loan.book.title} for ${loan.member.name} is currently due ${formatDate(
                 loan.due_at,
-            )}. Renewal adds 14 days to the current due date and can only be used once.`,
-            okText: 'Renew for 14 days',
+            )}. Renewal adds ${rules.renewal_period_days} days to the current due date. This loan has used ${loan.renewal_count ?? 0} of ${rules.max_renewals} permitted renewals.`,
+            okText: `Renew for ${rules.renewal_period_days} days`,
             cancelText: 'Keep current due date',
             async onOk() {
                 try {

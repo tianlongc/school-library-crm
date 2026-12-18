@@ -3,14 +3,13 @@
 namespace App\Domain\Loan\Actions;
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Loan\Models\CirculationSetting;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\User\Models\User;
 use Illuminate\Validation\ValidationException;
 
 class BorrowBookAction
 {
-    private const LOAN_PERIOD_DAYS = 14;
-
     public function __construct(private IssueLoanAction $issueLoanAction) {}
 
     public function execute(Book $book, User $borrower): Loan
@@ -28,7 +27,7 @@ class BorrowBookAction
                 'member_number' => $member->member_number,
                 'isbn' => $book->isbn,
                 'due_at' => now()
-                    ->addDays(self::LOAN_PERIOD_DAYS)
+                    ->addDays(CirculationSetting::current()->loan_period_days)
                     ->endOfDay(),
             ],
             issuedBy: $borrower,
