@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T06:24:00Z",
+  "title": "Design System: Rimbun",
+  "extensions": {
+    "colorMeta": {
+      "prussian-ink": {
+        "role": "primary",
+        "displayName": "Prussian Ink",
+        "canonical": "#1d3b58",
+        "tonalRamp": ["#0a1622", "#12263a", "#1d3b58", "#2d557a", "#48749c", "#749abf", "#adc6dd", "#e4edf5"]
+      },
+      "book-cloth-forest": {
+        "role": "secondary",
+        "displayName": "Book-Cloth Forest",
+        "canonical": "#1e5631",
+        "tonalRamp": ["#0b2213", "#143c22", "#1e5631", "#2d7445", "#479360", "#72b487", "#aad4b7", "#e3f2e7"]
+      },
+      "vermilion-stamp": {
+        "role": "tertiary",
+        "displayName": "Vermilion Stamp",
+        "canonical": "#c0392b",
+        "tonalRamp": ["#4a140f", "#7a231a", "#c0392b", "#d6584b", "#e37e73", "#efa8a0", "#f7cfc9", "#fdeeed"]
+      },
+      "archival-manila": {
+        "role": "neutral",
+        "displayName": "Archival Manila",
+        "canonical": "#f6f2e9",
+        "tonalRamp": ["#3d382f", "#665f52", "#918878", "#b9b09f", "#d6cfc0", "#e6dfd1", "#f6f2e9", "#fcfaf5"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing masthead hero headline." },
+      "headline": { "displayName": "Headline", "purpose": "Authentication sheets and page headers." },
+      "title": { "displayName": "Title", "purpose": "Section headings and role headings." },
+      "body": { "displayName": "Body", "purpose": "Readable prose, helpers, and descriptions." },
+      "label": { "displayName": "Label", "purpose": "Tabular live counters, ISBNs, categories, and rubber stamps." }
+    },
+    "shadows": [
+      { "name": "book-standing", "value": "0 8px 18px rgb(35 35 35 / 0.16)", "purpose": "Physical book covers standing on the wooden shelf ledge." },
+      { "name": "borrower-specimen", "value": "0 12px 28px rgb(10 26 16 / 0.28)", "purpose": "Illustrative Borrower Card resting on the forest-green Auth spine panel." }
+    ],
+    "motion": [
+      { "name": "stamp-settle", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Subtle settle for rubber-stamp badges; disabled under prefers-reduced-motion." },
+      { "name": "control-transition", "value": "150ms ease", "purpose": "Link hover and focus color transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Prussian-ink primary action for Sign in, Create account, and form submission.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Sign in</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid #1d3b58; border-radius: 6px; background: #1d3b58; color: #fcfaf5; font-family: Figtree, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 150ms ease; } .ds-btn-primary:hover { background: #152d44; } .ds-btn-primary:focus-visible { outline: 2px solid #1d3b58; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined Slip Paper button for secondary actions such as Create member account.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Create member account</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid #1d3b58; border-radius: 6px; background: #fcfaf5; color: #1d3b58; font-family: Figtree, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-btn-secondary:hover { background: #eef3f7; } .ds-btn-secondary:focus-visible { outline: 2px solid #1d3b58; outline-offset: 3px; }"
+    },
+    {
+      "name": "Available Stamp",
+      "kind": "chip",
+      "refersTo": "stamp-available",
+      "description": "Tilted book-cloth forest-green rubber stamp indicating live shelf copies.",
+      "html": "<span class=\"ds-stamp-available\">AVAILABLE · 3 COPIES</span>",
+      "css": ".ds-stamp-available { display: inline-block; padding: 4px 10px; border: 1.5px solid #1e5631; border-radius: 2px; background: #fcfaf5; color: #1e5631; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-4deg); }"
+    },
+    {
+      "name": "On Loan Stamp",
+      "kind": "chip",
+      "refersTo": "stamp-overdue",
+      "description": "Tilted vermilion rubber stamp showing borrowed status and next due date.",
+      "html": "<span class=\"ds-stamp-overdue\">ON LOAN · DUE 29 DEC</span>",
+      "css": ".ds-stamp-overdue { display: inline-block; padding: 4px 10px; border: 1.5px solid #c0392b; border-radius: 2px; background: #fcfaf5; color: #c0392b; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-4deg); }"
+    },
+    {
+      "name": "Auth Ledger Sheet",
+      "kind": "card",
+      "refersTo": "ledger-sheet",
+      "description": "Crisp Prussian-bordered authentication form sheet sitting over ruled archival manila paper.",
+      "html": "<div class=\"ds-ledger-sheet\"><h2 class=\"ds-ledger-title\">Sign in to Rimbun</h2><p class=\"ds-ledger-desc\">Use your school email and password to open your dashboard.</p></div>",
+      "css": ".ds-ledger-sheet { max-width: 440px; padding: 30px 36px; border: 1.5px solid #1d3b58; border-radius: 8px; background: #fcfaf5; color: #232323; font-family: Figtree, system-ui, sans-serif; } .ds-ledger-title { margin: 0 0 8px; font-family: Oswald, Figtree, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.12; } .ds-ledger-desc { margin: 0; font-size: 15px; line-height: 1.55; color: #4f5753; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The School Circulation Ledger",
+    "overview": "Rimbun draws its visual language from the physical materials inside a Malaysian school library book: warm ruled archival manila due-date slips, book-cloth forest-green cloth bindings, crisp Prussian-blue ledger ink, and tilted green or vermilion rubber stamps. Rather than imitating a generic SaaS dashboard or dark academia stereotype, every screen reads like a bright, well-kept school circulation desk built for daytime readability on both shared library PCs and student phones.",
+    "keyCharacteristics": [
+      "Daylight archival manila ground (#f6f2e9) with subtle 24px horizontal ledger rules on landing and authentication zones.",
+      "Book-cloth forest-green (#1e5631) structural anchors (top binding stripe, auth spine panel, staff navigation sidebar, and available stamps).",
+      "Crisp Prussian-blue (#1d3b58) hairline dividers, form sheet borders, focus rings, and primary actions.",
+      "High-contrast condensed display headings (Oswald) paired with Figtree body copy and tabular JetBrains Mono for ISBNs, counts, dates, and stamps."
+    ],
+    "rules": [
+      { "name": "The Text-Paired Stamp Rule", "body": "Every colored status badge (available, on loan, overdue, return requested) pairs its ink hue with explicit uppercase status text so meaning never depends on color alone.", "section": "colors" },
+      { "name": "The Single Root Provider Rule", "body": "All Ant Design theme tokens live in resources/js/app.jsx. Never add page-level ConfigProvider wrappers or duplicate global themes.", "section": "colors" },
+      { "name": "The No-Eyebrow Rule", "body": "Headings carry their own weight without decorative uppercase kickers above them.", "section": "typography" },
+      { "name": "The Border-First Ledger Rule", "body": "Never combine a 1px border with a wide floating SaaS drop shadow on UI containers or form cards.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use shared constants from resources/js/Utils/brand.js and ApplicationLogo across every portal so the Rimbun identity never fragments.",
+      "Do source all Welcome counts and featured books from live database props (featuredBooks, catalogueStats) with clean empty states.",
+      "Do respect prefers-reduced-motion across every transition and stamp settle animation.",
+      "Do maintain Ant Design 6.6.1 ownership of controls, forms, feedback, tables, and overlays."
+    ],
+    "donts": [
+      "Don't add decorative eyebrows/kickers above headings, infinite ticker marquees, or unimplemented feature claims (monetary fines, barcode scanners, reading analytics).",
+      "Don't hide brand context completely on mobile authentication screens (< 1024px).",
+      "Don't introduce broad .ant-* CSS overrides or duplicate ConfigProvider instances.",
+      "Don't add i18n.js or mixed-language UI chrome during the visual overhaul phases."
+    ]
+  }
+}

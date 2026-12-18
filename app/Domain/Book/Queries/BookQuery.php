@@ -3,6 +3,8 @@
 namespace App\Domain\Book\Queries;
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Category\Models\Category;
+use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Shared\Queries\TableQuery;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -122,5 +124,64 @@ class BookQuery extends TableQuery
             ->whereKey($bookIds)
             ->with('media')
             ->get();
+    }
+
+    /**
+     * Return featured non-deleted books for the public Welcome catalogue showcase.
+     *
+     * @return Collection<int, Book>
+     */
+    public function getWelcomeShowcase(int $limit = 4): Collection
+    {
+        return Book::query()
+            ->with(['category:id,name', 'media'])
+            ->withExists([
+                'media as has_cover_media' => fn (Builder $query) => $query
+                    ->where('collection_name', 'cover'),
+            ])
+            ->withCount([
+                'loans as active_loans_count' => fn (Builder $query) => $query
+                    ->whereNull('returned_at'),
+            ])
+            ->withMin([
+                'loans as earliest_active_due_at' => fn (Builder $query) => $query
+                    ->whereNull('returned_at'),
+            ], 'due_at')
+            ->withCasts([
+                'earliest_active_due_at' => 'datetime',
+            ])
+            ->orderByDesc('has_cover_media')
+            ->orderByRaw('CASE WHEN books.category_id IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderByDesc('books.created_at')
+            ->orderByDesc('books.id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Return aggregate catalogue metrics for the public Welcome page.
+     *
+     * @return array{total_books: int, available_books: int, total_categories: int}
+     */
+    public function getCatalogueStats(): array
+    {
+        $activeLoansByBook = Loan::query()
+            ->select('book_id')
+            ->selectRaw('COUNT(*) as active_loans_count')
+            ->whereNull('returned_at')
+            ->groupBy('book_id');
+
+        $stats = Book::query()
+            ->leftJoinSub($activeLoansByBook, 'active_loans', 'active_loans.book_id', '=', 'books.id')
+            ->toBase()
+            ->selectRaw('COUNT(books.id) as total_books')
+            ->selectRaw('COALESCE(SUM(CASE WHEN books.total_copies > COALESCE(active_loans.active_loans_count, 0) THEN 1 ELSE 0 END), 0) as available_books')
+            ->first();
+
+        return [
+            'total_books' => (int) ($stats->total_books ?? 0),
+            'available_books' => (int) ($stats->available_books ?? 0),
+            'total_categories' => Category::query()->count(),
+        ];
     }
 }

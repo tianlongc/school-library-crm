@@ -1,5 +1,5 @@
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Alert, Button, Form, Input } from 'antd';
 
 export default function ForgotPassword({ status }) {
@@ -11,18 +11,42 @@ export default function ForgotPassword({ status }) {
         post(route('password.email'));
     };
 
+    const footer = (
+        <p className="rimbun-auth-footer-prompt">
+            Remembered your password?{' '}
+            <Link
+                href={route('login')}
+                prefetch
+                className="rimbun-auth-link"
+            >
+                Back to sign in
+            </Link>
+        </p>
+    );
+
     return (
         <GuestLayout
             title="Reset your password"
-            description="We will send a secure reset link to your account email."
+            description="We will send a secure reset link to your Rimbun account email."
+            footer={footer}
         >
-            <Head title="Forgot Password" />
+            <Head title="Forgot password" />
 
             {status && (
-                <Alert className="auth-alert" type="success" title={status} showIcon />
+                <Alert
+                    className="auth-alert"
+                    type="success"
+                    title={status}
+                    showIcon
+                />
             )}
 
-            <Form layout="vertical" onFinish={submit} requiredMark={false}>
+            <Form
+                layout="vertical"
+                size="large"
+                onFinish={submit}
+                requiredMark={false}
+            >
                 <Form.Item
                     htmlFor="email"
                     label="Email"
@@ -36,12 +60,21 @@ export default function ForgotPassword({ status }) {
                         autoComplete="username"
                         autoFocus
                         spellCheck={false}
+                        placeholder="you@school.edu.my"
                         value={data.email}
-                        onChange={(event) => setData('email', event.target.value)}
+                        onChange={(event) =>
+                            setData('email', event.target.value)
+                        }
                     />
                 </Form.Item>
 
-                <Button block htmlType="submit" loading={processing} type="primary">
+                <Button
+                    block
+                    size="large"
+                    htmlType="submit"
+                    loading={processing}
+                    type="primary"
+                >
                     Send reset link
                 </Button>
             </Form>

@@ -16,11 +16,16 @@ export default function ConfirmPassword() {
     return (
         <GuestLayout
             title="Confirm your password"
-            description="This secure area needs a quick password check before you continue."
+            description="This secure area of Rimbun needs a quick password check before you continue."
         >
-            <Head title="Confirm Password" />
+            <Head title="Confirm password" />
 
-            <Form layout="vertical" onFinish={submit} requiredMark={false}>
+            <Form
+                layout="vertical"
+                size="large"
+                onFinish={submit}
+                requiredMark={false}
+            >
                 <Form.Item
                     htmlFor="password"
                     label="Password"
@@ -39,7 +44,13 @@ export default function ConfirmPassword() {
                     />
                 </Form.Item>
 
-                <Button block htmlType="submit" loading={processing} type="primary">
+                <Button
+                    block
+                    size="large"
+                    htmlType="submit"
+                    loading={processing}
+                    type="primary"
+                >
                     Confirm
                 </Button>
             </Form>

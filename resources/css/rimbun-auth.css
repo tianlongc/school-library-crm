@@ -1,0 +1,496 @@
+.rimbun-auth-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+    background-color: var(--rimbun-paper, #f6f2e9);
+    color: var(--rimbun-ink, #232323);
+    caret-color: var(--rimbun-prussian, #1d3b58);
+}
+
+.rimbun-auth-shell ::selection {
+    background: rgb(30 86 49 / 0.16);
+    color: var(--rimbun-ink, #232323);
+}
+
+.rimbun-auth-top-stripe {
+    height: 6px;
+    width: 100%;
+    flex: none;
+    background-color: var(--rimbun-forest, #1e5631);
+}
+
+.rimbun-auth-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1.25rem;
+    background-color: var(--rimbun-forest, #1e5631);
+    color: #ffffff;
+    border-bottom: 1px solid rgb(246 242 233 / 0.18);
+}
+
+.rimbun-auth-mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.rimbun-auth-mobile-brand:hover {
+    color: #ffffff;
+}
+
+.rimbun-auth-mobile-brand:focus-visible,
+.rimbun-auth-mobile-home:focus-visible,
+.rimbun-auth-brand:focus-visible,
+.rimbun-auth-back-link:focus-visible {
+    outline: 2px solid var(--rimbun-paper, #f6f2e9);
+    outline-offset: 3px;
+}
+
+.rimbun-auth-mobile-brand-name {
+    display: block;
+    font-family: var(--rimbun-font-display, 'Oswald', 'Figtree', sans-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+.rimbun-auth-mobile-brand-sub {
+    display: block;
+    margin-top: 0.125rem;
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(246 242 233 / 0.8);
+}
+
+.rimbun-auth-mobile-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid rgb(246 242 233 / 0.32);
+    border-radius: 6px;
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--rimbun-paper, #f6f2e9);
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.rimbun-auth-mobile-home:hover {
+    background-color: rgb(246 242 233 / 0.12);
+    border-color: rgb(246 242 233 / 0.65);
+    color: #ffffff;
+}
+
+.rimbun-auth-frame {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.rimbun-auth-spine {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--rimbun-forest, #1e5631);
+    background-image:
+        linear-gradient(90deg, rgb(10 34 18 / 0.2) 0, rgb(10 34 18 / 0.04) 18px, transparent 28px),
+        repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0, rgb(255 255 255 / 0.018) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.02) 0, rgb(0 0 0 / 0.02) 1px, transparent 1px, transparent 3px);
+    border-inline-end: 1px solid rgb(10 34 18 / 0.32);
+    color: #ffffff;
+}
+
+.rimbun-auth-spine::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 16px;
+    width: 1px;
+    border-inline-start: 1.5px dashed rgb(246 242 233 / 0.24);
+    pointer-events: none;
+}
+
+.rimbun-auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: fit-content;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.rimbun-auth-brand:hover {
+    color: #ffffff;
+}
+
+.rimbun-auth-brand-name {
+    display: block;
+    font-family: var(--rimbun-font-display, 'Oswald', 'Figtree', sans-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+.rimbun-auth-brand-sub {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(246 242 233 / 0.82);
+}
+
+.rimbun-auth-spine-body {
+    margin-block: clamp(1.75rem, 4vh, 3rem);
+    max-width: 28rem;
+}
+
+.rimbun-auth-spine-heading {
+    margin: 0;
+    max-width: 14ch;
+    font-family: var(--rimbun-font-display, 'Oswald', 'Figtree', sans-serif);
+    font-size: clamp(2.35rem, 3.4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-wrap: balance;
+}
+
+.rimbun-auth-spine-copy {
+    margin: 1.125rem 0 0;
+    max-width: 38ch;
+    font-size: 0.96875rem;
+    line-height: 1.6;
+    color: rgb(246 242 233 / 0.88);
+}
+
+.rimbun-auth-specimen {
+    position: relative;
+    overflow: hidden;
+    margin-top: 2.25rem;
+    border-radius: 8px;
+    background-color: var(--rimbun-paper, #f6f2e9);
+    padding: 1rem 1.125rem 1.125rem;
+    color: var(--rimbun-ink, #232323);
+    box-shadow: 0 14px 30px rgb(8 28 16 / 0.3);
+}
+
+.rimbun-auth-specimen-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+.rimbun-auth-specimen-title {
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rimbun-ink, #232323);
+}
+
+.rimbun-auth-specimen-seal {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+    border-radius: 9999px;
+    background-color: var(--rimbun-vermilion, #c0392b);
+    box-shadow:
+        inset 0 0 0 2px var(--rimbun-vermilion, #c0392b),
+        inset 0 0 0 3px rgb(246 242 233 / 0.45);
+}
+
+.rimbun-auth-specimen-rule {
+    height: 4px;
+    border-top: 1.5px solid var(--rimbun-prussian, #1d3b58);
+    border-bottom: 1px solid rgb(29 59 88 / 0.4);
+}
+
+.rimbun-auth-specimen-table {
+    width: 100%;
+    margin-top: 0.2rem;
+    border-collapse: collapse;
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: clamp(0.6rem, 0.7vw, 0.6875rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.rimbun-auth-specimen-table th,
+.rimbun-auth-specimen-table td {
+    padding: 0.32rem 0.38rem;
+    text-align: left;
+    border-bottom: 1px solid #dcd3c2;
+    white-space: nowrap;
+}
+
+.rimbun-auth-specimen-table th:first-child,
+.rimbun-auth-specimen-table td:first-child {
+    padding-inline-start: 0.1rem;
+}
+
+.rimbun-auth-specimen-table th:not(:first-child),
+.rimbun-auth-specimen-table td:not(:first-child) {
+    border-inline-start: 1px solid #e2dacb;
+}
+
+.rimbun-auth-specimen-table th {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--rimbun-ink-muted, #4f5753);
+    border-bottom: 1.25px solid rgb(29 59 88 / 0.55);
+}
+
+.rimbun-auth-specimen-table td {
+    font-weight: 500;
+    color: var(--rimbun-ink, #232323);
+}
+
+.rimbun-auth-specimen-blank td {
+    height: 1.45rem;
+}
+
+.rimbun-auth-specimen-stamp {
+    position: absolute;
+    right: 1.125rem;
+    bottom: 1.05rem;
+    transform: rotate(-10deg);
+    padding: 0.25rem 0.55rem;
+    border: 1.5px solid rgb(30 86 49 / 0.78);
+    border-radius: 3px;
+    background-color: rgb(246 242 233 / 0.9);
+    color: var(--rimbun-forest, #1e5631);
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    pointer-events: none;
+    animation: rimbun-stamp-settle 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rimbun-auth-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 44px;
+    border-radius: 4px;
+    font-family: var(--rimbun-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(246 242 233 / 0.86);
+    text-decoration: none;
+    text-underline-offset: 4px;
+    transition: color 150ms ease;
+}
+
+.rimbun-auth-back-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.rimbun-auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem 2.75rem;
+    background-color: var(--rimbun-paper, #f6f2e9);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 23px,
+        var(--rimbun-rule, #e6dfd1) 23px,
+        var(--rimbun-rule, #e6dfd1) 24px
+    );
+}
+
+.rimbun-auth-main:focus {
+    outline: none;
+}
+
+.rimbun-auth-sheet {
+    width: 100%;
+    max-width: 27.5rem;
+    border: 1.5px solid var(--rimbun-prussian, #1d3b58);
+    border-radius: 8px;
+    background-color: var(--rimbun-paper-elevated, #fcfaf5);
+    padding: 1.75rem 1.5rem;
+}
+
+.rimbun-auth-sheet-header {
+    margin-bottom: 1.625rem;
+}
+
+.rimbun-auth-sheet-title {
+    margin: 0;
+    font-family: var(--rimbun-font-display, 'Oswald', 'Figtree', sans-serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--rimbun-ink, #232323);
+    text-wrap: balance;
+}
+
+.rimbun-auth-sheet-description {
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--rimbun-ink-muted, #4f5753);
+}
+
+.rimbun-auth-sheet-footer {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rimbun-rule, #e6dfd1);
+}
+
+.rimbun-auth-meta-row {
+    margin-bottom: 1.25rem;
+}
+
+.rimbun-auth-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 4px;
+    color: var(--rimbun-prussian, #1d3b58);
+    font-weight: 600;
+    text-decoration: none;
+    text-underline-offset: 3px;
+    transition: color 150ms ease;
+}
+
+.rimbun-auth-link:hover {
+    color: var(--rimbun-forest, #1e5631);
+    text-decoration: underline;
+}
+
+.rimbun-auth-link:focus-visible,
+.rimbun-auth-logout-btn:focus-visible {
+    outline: 2px solid var(--rimbun-prussian, #1d3b58);
+    outline-offset: 3px;
+}
+
+.rimbun-auth-footer-prompt {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--rimbun-ink, #232323);
+}
+
+.rimbun-auth-footer-note {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--rimbun-ink-muted, #4f5753);
+}
+
+.rimbun-auth-footer-note-inline {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--rimbun-ink-muted, #4f5753);
+}
+
+.rimbun-auth-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--rimbun-prussian, #1d3b58);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-underline-offset: 3px;
+    transition: color 150ms ease;
+}
+
+.rimbun-auth-logout-btn:hover {
+    color: var(--rimbun-forest, #1e5631);
+    text-decoration: underline;
+}
+
+@keyframes rimbun-stamp-settle {
+    from {
+        opacity: 0.92;
+        transform: rotate(-11deg) scale(1.04);
+    }
+
+    to {
+        opacity: 1;
+        transform: rotate(-10deg) scale(1);
+    }
+}
+
+@media (min-width: 640px) {
+    .rimbun-auth-main {
+        padding: 2rem;
+    }
+
+    .rimbun-auth-sheet {
+        padding: 1.85rem 2.25rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .rimbun-auth-mobile-bar {
+        display: none;
+    }
+
+    .rimbun-auth-frame {
+        grid-template-columns: 42% 58%;
+    }
+
+    .rimbun-auth-spine {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding:
+            clamp(2.25rem, 4vw, 3.25rem)
+            clamp(2.25rem, 4vw, 3.5rem)
+            clamp(2rem, 3.5vw, 2.75rem)
+            clamp(3.25rem, 5vw, 4.5rem);
+    }
+
+    .rimbun-auth-main {
+        padding: 2rem 2.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rimbun-auth-specimen-stamp {
+        animation: none;
+    }
+}

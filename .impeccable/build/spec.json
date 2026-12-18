@@ -1,0 +1,1049 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-18T06:10:19.794Z",
+  "comp": ".impeccable/mocks/welcome-option-2.png",
+  "warnings": [],
+  "uncoveredInkCells": [
+    "G1",
+    "D4",
+    "G4",
+    "D5",
+    "G5"
+  ],
+  "compSize": {
+    "width": 1344,
+    "height": 756
+  },
+  "aspect": 1.7778,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#f7f5e7",
+      "coverage": 0.928
+    },
+    {
+      "hex": "#b7742d",
+      "coverage": 0.0212
+    },
+    {
+      "hex": "#2b5938",
+      "coverage": 0.0184
+    },
+    {
+      "hex": "#cdcac2",
+      "coverage": 0.0166
+    },
+    {
+      "hex": "#ceab82",
+      "coverage": 0.0158
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0139,
+      "strength": 1
+    },
+    {
+      "y": 0.0417,
+      "strength": 0.2679
+    },
+    {
+      "y": 0.1111,
+      "strength": 0.4905
+    },
+    {
+      "y": 0.1806,
+      "strength": 0.6005
+    },
+    {
+      "y": 0.2083,
+      "strength": 0.4099
+    },
+    {
+      "y": 0.25,
+      "strength": 0.4079
+    },
+    {
+      "y": 0.2778,
+      "strength": 0.2896
+    },
+    {
+      "y": 0.3472,
+      "strength": 0.4363
+    },
+    {
+      "y": 0.4028,
+      "strength": 0.7001
+    },
+    {
+      "y": 0.5556,
+      "strength": 0.2463
+    },
+    {
+      "y": 0.6528,
+      "strength": 0.3991
+    },
+    {
+      "y": 0.6944,
+      "strength": 0.4312
+    },
+    {
+      "y": 0.9028,
+      "strength": 0.4398
+    },
+    {
+      "y": 0.9861,
+      "strength": 0.5397
+    }
+  ],
+  "regions": [
+    {
+      "id": "nav-brand",
+      "kind": "chrome",
+      "note": "Rimbun open-book-and-leaf emblem and bold wordmark on warm manila nav bar",
+      "grid": "A0:B0",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 0.2,
+        "h": 0.1
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 269,
+        "h": 76
+      },
+      "aspect": 3.5395,
+      "palette": [
+        {
+          "hex": "#f8f7ea",
+          "coverage": 0.7807
+        },
+        {
+          "hex": "#265735",
+          "coverage": 0.1331
+        },
+        {
+          "hex": "#93a7a8",
+          "coverage": 0.0472
+        },
+        {
+          "hex": "#1e1d1a",
+          "coverage": 0.0256
+        },
+        {
+          "hex": "#4f504c",
+          "coverage": 0.0134
+        }
+      ],
+      "detail": {
+        "energy": 30.2311
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "nav-links",
+      "kind": "control",
+      "note": "Top navigation links Catalogue, Community, For Schools",
+      "grid": "D0:G0",
+      "coverBox": {
+        "x": 0.3,
+        "y": 0,
+        "w": 0.4,
+        "h": 0.1
+      },
+      "box": {
+        "x": 0.2999,
+        "y": 0,
+        "w": 0.4003,
+        "h": 0.0317
+      },
+      "px": {
+        "x": 403,
+        "y": 0,
+        "w": 538,
+        "h": 24
+      },
+      "aspect": 22.4167,
+      "palette": [
+        {
+          "hex": "#f8f8f0",
+          "coverage": 0.5
+        },
+        {
+          "hex": "#285837",
+          "coverage": 0.375
+        },
+        {
+          "hex": "#96a8a8",
+          "coverage": 0.125
+        }
+      ],
+      "detail": {
+        "energy": 49.1435
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "nav-actions",
+      "kind": "control",
+      "note": "Sign in text action and solid Prussian blue Create account button",
+      "grid": "I0:J0",
+      "box": {
+        "x": 0.8,
+        "y": 0,
+        "w": 0.2,
+        "h": 0.1
+      },
+      "px": {
+        "x": 1075,
+        "y": 0,
+        "w": 269,
+        "h": 76
+      },
+      "aspect": 3.5395,
+      "palette": [
+        {
+          "hex": "#f7f7ea",
+          "coverage": 0.6473
+        },
+        {
+          "hex": "#1c3855",
+          "coverage": 0.1729
+        },
+        {
+          "hex": "#285837",
+          "coverage": 0.1177
+        },
+        {
+          "hex": "#97a8ab",
+          "coverage": 0.0438
+        },
+        {
+          "hex": "#cdd9e4",
+          "coverage": 0.0184
+        }
+      ],
+      "detail": {
+        "energy": 33.6412
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "hero-headline",
+      "kind": "text",
+      "note": "Bold condensed display headline: Every shelf in view, from borrow to return.",
+      "grid": "A1:F2",
+      "coverBox": {
+        "x": 0,
+        "y": 0.1,
+        "w": 0.6,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.0491,
+        "y": 0.1561,
+        "w": 0.5223,
+        "h": 0.0794
+      },
+      "px": {
+        "x": 66,
+        "y": 118,
+        "w": 702,
+        "h": 60
+      },
+      "aspect": 11.7,
+      "palette": [
+        {
+          "hex": "#f6f5e8",
+          "coverage": 0.7414
+        },
+        {
+          "hex": "#232321",
+          "coverage": 0.1821
+        },
+        {
+          "hex": "#4f4e4a",
+          "coverage": 0.0313
+        },
+        {
+          "hex": "#94948e",
+          "coverage": 0.0251
+        },
+        {
+          "hex": "#c9c5c0",
+          "coverage": 0.0201
+        }
+      ],
+      "detail": {
+        "energy": 84.5752
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 34,
+          "capHeightPx": 33.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.4714,
+          "advTall": 0.3683,
+          "advX": 0.4714,
+          "gap": 0.0884,
+          "xRatio": 0.7201,
+          "stemW": 0.1841,
+          "contrast": 1.2533,
+          "serif": 0.9731,
+          "densTall": 0.6548,
+          "densX": 0.7033,
+          "weight": 0.6548
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Supermercado One",
+          "weight": 400,
+          "fontSizePx": 48,
+          "source": "catalog",
+          "estimatedSize": true,
+          "stamp": "8d03eda8a2e5"
+        }
+      }
+    },
+    {
+      "id": "hero-subcopy",
+      "kind": "text",
+      "note": "Two-line body copy describing live school books, digital card, community, and desk returns",
+      "grid": "A2:F3",
+      "coverBox": {
+        "x": 0,
+        "y": 0.2,
+        "w": 0.6,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.0446,
+        "y": 0.1997,
+        "w": 0.5268,
+        "h": 0.1111
+      },
+      "px": {
+        "x": 60,
+        "y": 151,
+        "w": 708,
+        "h": 84
+      },
+      "aspect": 8.4286,
+      "palette": [
+        {
+          "hex": "#f7f6e8",
+          "coverage": 0.8651
+        },
+        {
+          "hex": "#242423",
+          "coverage": 0.0741
+        },
+        {
+          "hex": "#d2cfcc",
+          "coverage": 0.0217
+        },
+        {
+          "hex": "#b1afa9",
+          "coverage": 0.0197
+        },
+        {
+          "hex": "#8c8b85",
+          "coverage": 0.0193
+        }
+      ],
+      "detail": {
+        "energy": 47.7191
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 122,
+          "capHeightPx": 12.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5805,
+          "advTall": 0.5443,
+          "advX": 0.6081,
+          "gap": 0.1382,
+          "xRatio": 0.5673,
+          "stemW": 0.1382,
+          "contrast": 1.0804,
+          "serif": null,
+          "densTall": 0.7585,
+          "densX": 0.4868,
+          "weight": 0.7585
+        },
+        "widthClass": "normal",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "entry-ledger-box",
+      "kind": "control",
+      "note": "Prussian-bordered borrower entry ledger card with monospace live counts and Sign in plus Create member account buttons",
+      "grid": "H1:J3",
+      "coverBox": {
+        "x": 0.7,
+        "y": 0.1,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "box": {
+        "x": 0.7046,
+        "y": 0.1799,
+        "w": 0.2321,
+        "h": 0.1111
+      },
+      "px": {
+        "x": 947,
+        "y": 136,
+        "w": 312,
+        "h": 84
+      },
+      "aspect": 3.7143,
+      "palette": [
+        {
+          "hex": "#f8f7ea",
+          "coverage": 0.7949
+        },
+        {
+          "hex": "#1a3654",
+          "coverage": 0.1189
+        },
+        {
+          "hex": "#9fa4a7",
+          "coverage": 0.0486
+        },
+        {
+          "hex": "#444643",
+          "coverage": 0.0236
+        },
+        {
+          "hex": "#666e76",
+          "coverage": 0.0141
+        }
+      ],
+      "detail": {
+        "energy": 38.1789
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "book-slot-1",
+      "kind": "control",
+      "note": "Dynamic live catalogue book cover slot 1 bound to featuredBooks[0] cover media",
+      "grid": null,
+      "box": {
+        "x": 0.175,
+        "y": 0.398,
+        "w": 0.114,
+        "h": 0.272
+      },
+      "px": {
+        "x": 235,
+        "y": 301,
+        "w": 153,
+        "h": 206
+      },
+      "aspect": 0.7427,
+      "palette": [
+        {
+          "hex": "#b7752d",
+          "coverage": 0.6078
+        },
+        {
+          "hex": "#d6a053",
+          "coverage": 0.229
+        },
+        {
+          "hex": "#f2ecdf",
+          "coverage": 0.1002
+        },
+        {
+          "hex": "#b69873",
+          "coverage": 0.0364
+        },
+        {
+          "hex": "#f4cb82",
+          "coverage": 0.0266
+        }
+      ],
+      "detail": {
+        "energy": 21.2578
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "book-slot-2",
+      "kind": "control",
+      "note": "Dynamic live catalogue book cover slot 2 bound to featuredBooks[1] cover media",
+      "grid": null,
+      "box": {
+        "x": 0.353,
+        "y": 0.398,
+        "w": 0.114,
+        "h": 0.272
+      },
+      "px": {
+        "x": 474,
+        "y": 301,
+        "w": 153,
+        "h": 206
+      },
+      "aspect": 0.7427,
+      "palette": [
+        {
+          "hex": "#f0f0eb",
+          "coverage": 0.3958
+        },
+        {
+          "hex": "#3573a5",
+          "coverage": 0.3413
+        },
+        {
+          "hex": "#254e77",
+          "coverage": 0.1275
+        },
+        {
+          "hex": "#80aacc",
+          "coverage": 0.0885
+        },
+        {
+          "hex": "#c0d0dc",
+          "coverage": 0.0469
+        }
+      ],
+      "detail": {
+        "energy": 21.4565
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "book-slot-3",
+      "kind": "control",
+      "note": "Dynamic live catalogue book cover slot 3 bound to featuredBooks[2] cover media",
+      "grid": null,
+      "box": {
+        "x": 0.532,
+        "y": 0.398,
+        "w": 0.114,
+        "h": 0.272
+      },
+      "px": {
+        "x": 715,
+        "y": 301,
+        "w": 153,
+        "h": 206
+      },
+      "aspect": 0.7427,
+      "palette": [
+        {
+          "hex": "#e8ecd9",
+          "coverage": 0.3884
+        },
+        {
+          "hex": "#385c3d",
+          "coverage": 0.2844
+        },
+        {
+          "hex": "#668a56",
+          "coverage": 0.157
+        },
+        {
+          "hex": "#a5bc8b",
+          "coverage": 0.103
+        },
+        {
+          "hex": "#6f6845",
+          "coverage": 0.0672
+        }
+      ],
+      "detail": {
+        "energy": 31.6952
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "book-slot-4",
+      "kind": "control",
+      "note": "Dynamic live catalogue book cover slot 4 bound to featuredBooks[3] cover media",
+      "grid": null,
+      "box": {
+        "x": 0.711,
+        "y": 0.398,
+        "w": 0.114,
+        "h": 0.272
+      },
+      "px": {
+        "x": 956,
+        "y": 301,
+        "w": 153,
+        "h": 206
+      },
+      "aspect": 0.7427,
+      "palette": [
+        {
+          "hex": "#803b34",
+          "coverage": 0.4772
+        },
+        {
+          "hex": "#c19476",
+          "coverage": 0.2219
+        },
+        {
+          "hex": "#ebd1b1",
+          "coverage": 0.1257
+        },
+        {
+          "hex": "#f2ece3",
+          "coverage": 0.102
+        },
+        {
+          "hex": "#a06a55",
+          "coverage": 0.0731
+        }
+      ],
+      "detail": {
+        "energy": 27.8881
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "shelf-ledge",
+      "kind": "plate",
+      "note": "Warm meranti timber library shelf ledge supporting the four live catalogue books",
+      "grid": null,
+      "box": {
+        "x": 0.12,
+        "y": 0.642,
+        "w": 0.76,
+        "h": 0.072
+      },
+      "px": {
+        "x": 161,
+        "y": 485,
+        "w": 1021,
+        "h": 54
+      },
+      "aspect": 18.9074,
+      "palette": [
+        {
+          "hex": "#f6eddf",
+          "coverage": 0.4391
+        },
+        {
+          "hex": "#b18963",
+          "coverage": 0.3125
+        },
+        {
+          "hex": "#d3b188",
+          "coverage": 0.1681
+        },
+        {
+          "hex": "#a86822",
+          "coverage": 0.0468
+        },
+        {
+          "hex": "#795437",
+          "coverage": 0.0335
+        }
+      ],
+      "detail": {
+        "energy": 42.1302
+      },
+      "medium": "raster",
+      "plate": "assets/plates/shelf-ledge.png",
+      "text": null
+    },
+    {
+      "id": "slip-1",
+      "kind": "control",
+      "note": "Ruled manila due-date slip card for Kesusasteraan with ISBN and tilted green AVAILABLE 3 COPIES rubber stamp",
+      "grid": "B7:C8",
+      "coverBox": {
+        "x": 0.1,
+        "y": 0.7,
+        "w": 0.2,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.122,
+        "y": 0.6997,
+        "w": 0.1778,
+        "h": 0.1746
+      },
+      "px": {
+        "x": 164,
+        "y": 529,
+        "w": 239,
+        "h": 132
+      },
+      "aspect": 1.8106,
+      "palette": [
+        {
+          "hex": "#f5ecdc",
+          "coverage": 0.9113
+        },
+        {
+          "hex": "#bbb8ac",
+          "coverage": 0.0519
+        },
+        {
+          "hex": "#5b6a51",
+          "coverage": 0.0172
+        },
+        {
+          "hex": "#939f84",
+          "coverage": 0.0125
+        },
+        {
+          "hex": "#897963",
+          "coverage": 0.007
+        }
+      ],
+      "detail": {
+        "energy": 23.2867
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "slip-2",
+      "kind": "control",
+      "note": "Ruled manila due-date slip card for Sains with ISBN and tilted vermilion ON LOAN rubber stamp",
+      "grid": "D7:E8",
+      "coverBox": {
+        "x": 0.3,
+        "y": 0.7,
+        "w": 0.2,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.2999,
+        "y": 0.6997,
+        "w": 0.2001,
+        "h": 0.1746
+      },
+      "px": {
+        "x": 403,
+        "y": 529,
+        "w": 269,
+        "h": 132
+      },
+      "aspect": 2.0379,
+      "palette": [
+        {
+          "hex": "#f6eede",
+          "coverage": 0.8976
+        },
+        {
+          "hex": "#c5baac",
+          "coverage": 0.0675
+        },
+        {
+          "hex": "#5b5f58",
+          "coverage": 0.013
+        },
+        {
+          "hex": "#a46150",
+          "coverage": 0.0112
+        },
+        {
+          "hex": "#e3b2a1",
+          "coverage": 0.0107
+        }
+      ],
+      "detail": {
+        "energy": 22.49
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "slip-3",
+      "kind": "control",
+      "note": "Ruled manila due-date slip card for Fiksyen with ISBN and tilted green AVAILABLE 5 COPIES rubber stamp",
+      "grid": "F7:G8",
+      "coverBox": {
+        "x": 0.5,
+        "y": 0.7,
+        "w": 0.2,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.5,
+        "y": 0.6997,
+        "w": 0.2001,
+        "h": 0.1746
+      },
+      "px": {
+        "x": 672,
+        "y": 529,
+        "w": 269,
+        "h": 132
+      },
+      "aspect": 2.0379,
+      "palette": [
+        {
+          "hex": "#f5eede",
+          "coverage": 0.9234
+        },
+        {
+          "hex": "#b8b3a3",
+          "coverage": 0.0405
+        },
+        {
+          "hex": "#5a6951",
+          "coverage": 0.0169
+        },
+        {
+          "hex": "#8a9c7e",
+          "coverage": 0.0104
+        },
+        {
+          "hex": "#979795",
+          "coverage": 0.0088
+        }
+      ],
+      "detail": {
+        "energy": 24.2373
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "slip-4",
+      "kind": "control",
+      "note": "Ruled manila due-date slip card for Sejarah with ISBN and tilted green AVAILABLE 2 COPIES rubber stamp",
+      "grid": "H7:I8",
+      "coverBox": {
+        "x": 0.7,
+        "y": 0.7,
+        "w": 0.2,
+        "h": 0.2
+      },
+      "box": {
+        "x": 0.7001,
+        "y": 0.6997,
+        "w": 0.1741,
+        "h": 0.1746
+      },
+      "px": {
+        "x": 941,
+        "y": 529,
+        "w": 234,
+        "h": 132
+      },
+      "aspect": 1.7727,
+      "palette": [
+        {
+          "hex": "#f4ebdc",
+          "coverage": 0.9103
+        },
+        {
+          "hex": "#b9b4a4",
+          "coverage": 0.0523
+        },
+        {
+          "hex": "#525851",
+          "coverage": 0.0173
+        },
+        {
+          "hex": "#718168",
+          "coverage": 0.0147
+        },
+        {
+          "hex": "#b68863",
+          "coverage": 0.0054
+        }
+      ],
+      "detail": {
+        "energy": 22.7554
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null
+    },
+    {
+      "id": "band-community",
+      "kind": "text",
+      "note": "Left lower ledger band heading 01 / STUDENT READING COMMUNITY and short description",
+      "grid": "A9:E9",
+      "coverBox": {
+        "x": 0,
+        "y": 0.9,
+        "w": 0.5,
+        "h": 0.1
+      },
+      "box": {
+        "x": 0.0446,
+        "y": 0.9392,
+        "w": 0.3973,
+        "h": 0.0608
+      },
+      "px": {
+        "x": 60,
+        "y": 710,
+        "w": 534,
+        "h": 46
+      },
+      "aspect": 11.6087,
+      "palette": [
+        {
+          "hex": "#f7f6e9",
+          "coverage": 0.8842
+        },
+        {
+          "hex": "#706e6a",
+          "coverage": 0.0391
+        },
+        {
+          "hex": "#393832",
+          "coverage": 0.0334
+        },
+        {
+          "hex": "#b0afab",
+          "coverage": 0.0327
+        },
+        {
+          "hex": "#16130d",
+          "coverage": 0.0106
+        }
+      ],
+      "detail": {
+        "energy": 45.2058
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 102,
+          "capHeightPx": 10.4,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6121,
+          "advTall": 0.6659,
+          "advX": null,
+          "gap": 0.0966,
+          "xRatio": null,
+          "stemW": 0.1891,
+          "contrast": 1.1555,
+          "serif": 0.82,
+          "densTall": 0.6409,
+          "densX": null,
+          "weight": 0.6409
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "band-desk",
+      "kind": "text",
+      "note": "Right lower ledger band heading 02 / STAFF CIRCULATION DESK and short description",
+      "grid": "F9:J9",
+      "coverBox": {
+        "x": 0.5,
+        "y": 0.9,
+        "w": 0.5,
+        "h": 0.1
+      },
+      "box": {
+        "x": 0.5134,
+        "y": 0.9392,
+        "w": 0.3661,
+        "h": 0.0608
+      },
+      "px": {
+        "x": 690,
+        "y": 710,
+        "w": 492,
+        "h": 46
+      },
+      "aspect": 10.6957,
+      "palette": [
+        {
+          "hex": "#f7f6e9",
+          "coverage": 0.9038
+        },
+        {
+          "hex": "#383833",
+          "coverage": 0.0313
+        },
+        {
+          "hex": "#808079",
+          "coverage": 0.0301
+        },
+        {
+          "hex": "#bcbab4",
+          "coverage": 0.0213
+        },
+        {
+          "hex": "#151312",
+          "coverage": 0.0135
+        }
+      ],
+      "detail": {
+        "energy": 38.9825
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 95,
+          "capHeightPx": 10.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.602,
+          "advTall": 0.6451,
+          "advX": null,
+          "gap": 0.129,
+          "xRatio": null,
+          "stemW": 0.1817,
+          "contrast": 1.0938,
+          "serif": 0.2917,
+          "densTall": 0.559,
+          "densX": null,
+          "weight": 0.559
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    }
+  ]
+}

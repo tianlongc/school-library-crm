@@ -6,7 +6,7 @@
   "direction": "ab7f9f74",
   "breakpoint": "1344x756",
   "artifact": null,
-  "phase": "spec",
+  "phase": "hero",
   "phases": {
     "comps": {
       "status": "closed",
@@ -24,26 +24,36 @@
       "forced": null
     },
     "spec": {
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-18T03:39:42.585Z",
-      "closedAt": null,
-      "attempts": 0,
+      "closedAt": "2026-12-18T06:05:20.904Z",
+      "attempts": 2,
       "notes": [],
-      "gate": null,
+      "gate": {
+        "ok": true,
+        "reasons": [],
+        "summary": "17 regions, 5 plates, 4 text regions measured",
+        "at": "2026-12-18T06:05:20.904Z"
+      },
       "forced": null
     },
     "plates": {
-      "status": "pending",
-      "openedAt": null,
-      "closedAt": null,
-      "attempts": 0,
+      "status": "closed",
+      "openedAt": "2026-12-18T06:05:20.904Z",
+      "closedAt": "2026-12-18T06:10:20.722Z",
+      "attempts": 5,
       "notes": [],
-      "gate": null,
+      "gate": {
+        "ok": true,
+        "reasons": [],
+        "summary": "1/1 plates",
+        "at": "2026-12-18T06:10:20.722Z"
+      },
       "forced": null
     },
     "hero": {
-      "status": "pending",
-      "openedAt": null,
+      "status": "open",
+      "openedAt": "2026-12-18T06:10:20.722Z",
       "closedAt": null,
       "attempts": 0,
       "notes": [],
@@ -87,5 +97,12 @@
       "forced": null
     }
   },
-  "finish": null
+  "finish": null,
+  "plates": {
+    "shelf-ledge": {
+      "status": "ok",
+      "score": 0.4996,
+      "size": "1680x144"
+    }
+  }
 }
