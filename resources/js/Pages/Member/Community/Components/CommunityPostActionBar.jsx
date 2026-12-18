@@ -1,13 +1,21 @@
+import { jsonRequest } from '@/Utils/jsonRequest';
+import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
 import {
     LikeFilled,
     LikeOutlined,
     MessageOutlined,
     ShareAltOutlined,
 } from '@ant-design/icons';
-import { Alert, App as AntdApp, Avatar, Button, Input, Space, Typography } from 'antd';
+import {
+    Alert,
+    App as AntdApp,
+    Avatar,
+    Button,
+    Input,
+    Space,
+    Typography,
+} from 'antd';
 import { useEffect, useState } from 'react';
-import { jsonRequest } from '@/Utils/jsonRequest';
-import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
 import {
     formatCommunityDate,
     formatCommunityTimestamp,
@@ -20,7 +28,7 @@ async function copyCommunityShareUrl(value) {
 
             return;
         } catch {
-            // Fall through to the legacy copy path for insecure contexts.
+            // Fall through to legacy clipboard path for insecure contexts.
         }
     }
 
@@ -66,10 +74,7 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
 
         try {
             const payload = await jsonRequest({
-                url: route(
-                    'member.community.posts.comments.index',
-                    post.id,
-                ),
+                url: route('member.community.posts.comments.index', post.id),
                 method: 'POST',
             });
 
@@ -102,10 +107,7 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
 
         try {
             const payload = await jsonRequest({
-                url: route(
-                    'member.community.posts.like',
-                    post.id,
-                ),
+                url: route('member.community.posts.like', post.id),
                 method: 'POST',
             });
 
@@ -116,10 +118,7 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
             }));
         } catch (error) {
             message.error(
-                getRequestErrorMessage(
-                    error,
-                    'Unable to update the like.',
-                ),
+                getRequestErrorMessage(error, 'Unable to update the like.'),
             );
         } finally {
             setLiking(false);
@@ -137,18 +136,12 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
 
         try {
             const payload = await jsonRequest({
-                url: route(
-                    'member.community.posts.comments.store',
-                    post.id,
-                ),
+                url: route('member.community.posts.comments.store', post.id),
                 method: 'POST',
                 data: { body },
             });
 
-            setComments((current) => [
-                payload.comment,
-                ...current,
-            ]);
+            setComments((current) => [payload.comment, ...current]);
 
             setCurrentPost((current) => ({
                 ...current,
@@ -159,10 +152,7 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
             message.success(payload.message);
         } catch (error) {
             message.error(
-                getRequestErrorMessage(
-                    error,
-                    'Unable to add the comment.',
-                ),
+                getRequestErrorMessage(error, 'Unable to add the comment.'),
             );
         } finally {
             setSubmittingComment(false);
@@ -200,18 +190,13 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
             }
 
             if (!shared) {
-                await copyCommunityShareUrl(
-                    shareUrl.toString(),
-                );
+                await copyCommunityShareUrl(shareUrl.toString());
 
                 usedClipboard = true;
             }
 
             const payload = await jsonRequest({
-                url: route(
-                    'member.community.posts.share',
-                    post.id,
-                ),
+                url: route('member.community.posts.share', post.id),
                 method: 'POST',
             });
 
@@ -221,16 +206,11 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
             }));
 
             message.success(
-                usedClipboard
-                    ? 'Post link copied.'
-                    : 'Post shared.',
+                usedClipboard ? 'Post link copied.' : 'Post shared.',
             );
         } catch (error) {
             message.error(
-                getRequestErrorMessage(
-                    error,
-                    'Unable to share this post.',
-                ),
+                getRequestErrorMessage(error, 'Unable to share this post.'),
             );
         } finally {
             setSharing(false);
@@ -238,85 +218,97 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
     };
 
     return (
-        <div className="border-t pt-3">
-            <Space wrap>
+        <div className="rm-post-actions">
+            <Space size={4} wrap>
                 <Button
+                    className={`rm-post-action-btn${
+                        currentPost.liked_by_me ? ' is-liked' : ''
+                    }`}
+                    size="small"
                     type="text"
                     icon={
-                        currentPost.liked_by_me
-                            ? <LikeFilled />
-                            : <LikeOutlined />
+                        currentPost.liked_by_me ? (
+                            <LikeFilled aria-hidden="true" />
+                        ) : (
+                            <LikeOutlined aria-hidden="true" />
+                        )
                     }
                     loading={liking}
                     aria-pressed={currentPost.liked_by_me}
                     onClick={toggleLike}
                 >
-                    Like {currentPost.likes_count}
+                    Like {currentPost.likes_count > 0 ? currentPost.likes_count : ''}
                 </Button>
 
                 <Button
+                    className="rm-post-action-btn"
+                    size="small"
                     type="text"
-                    icon={<MessageOutlined />}
+                    icon={<MessageOutlined aria-hidden="true" />}
                     loading={commentsLoading}
                     onClick={toggleComments}
                 >
-                    Comment {currentPost.comments_count}
+                    Comment{' '}
+                    {currentPost.comments_count > 0
+                        ? currentPost.comments_count
+                        : ''}
                 </Button>
 
                 <Button
+                    className="rm-post-action-btn"
+                    size="small"
                     type="text"
-                    icon={<ShareAltOutlined />}
+                    icon={<ShareAltOutlined aria-hidden="true" />}
                     loading={sharing}
                     onClick={sharePost}
                 >
-                    Share {currentPost.shares_count}
+                    Share{' '}
+                    {currentPost.shares_count > 0
+                        ? currentPost.shares_count
+                        : ''}
                 </Button>
             </Space>
 
             {commentsOpen && (
-                <div className="mt-4 space-y-3">
+                <div className="rm-post-comments">
                     {commentsError && (
                         <Alert
                             type="error"
                             showIcon
                             title="Comments could not be loaded"
                             description={commentsError}
-                            action={<Button onClick={loadComments}>Retry</Button>}
+                            action={
+                                <Button onClick={loadComments} size="small">
+                                    Retry
+                                </Button>
+                            }
                         />
                     )}
 
                     {commentsLoading && !commentsLoaded ? (
-                        <Typography.Text type="secondary">
+                        <Typography.Text type="secondary" className="text-xs">
                             Loading comments…
                         </Typography.Text>
                     ) : commentsLoaded && comments.length === 0 ? (
-                        <Typography.Text type="secondary">
-                            No comments yet.
+                        <Typography.Text type="secondary" className="text-xs">
+                            No comments yet. Add the first reply below.
                         </Typography.Text>
                     ) : comments.length > 0 ? (
                         <div className="space-y-3">
                             {comments.map((comment) => (
-                                <div
-                                    key={comment.id}
-                                    className="flex gap-3"
-                                >
-                                    <Avatar>
+                                <div key={comment.id} className="flex gap-2.5">
+                                    <Avatar className="rm-post-avatar" size={28}>
                                         {comment.author.name
                                             .charAt(0)
                                             .toUpperCase()}
                                     </Avatar>
 
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-baseline gap-x-2">
-                                            <Typography.Text strong>
+                                            <span className="text-xs font-semibold text-[var(--rm-ink)]">
                                                 {comment.author.name}
-                                            </Typography.Text>
-
-                                            <Typography.Text
-                                                type="secondary"
-                                                className="text-xs"
-                                            >
-                                                ·{' '}
+                                            </span>
+                                            <span className="text-[11px] text-[var(--rm-ink-muted)]">
                                                 <time
                                                     dateTime={comment.created_at}
                                                     title={formatCommunityDate(
@@ -327,17 +319,26 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
                                                         comment.created_at,
                                                     )}
                                                 </time>
-                                            </Typography.Text>
+                                            </span>
                                         </div>
 
-                                        <Typography.Paragraph className="mb-0 mt-1 whitespace-pre-wrap break-words">
+                                        <Typography.Paragraph className="!mb-0 mt-0.5 whitespace-pre-wrap break-words text-[13.5px]">
                                             {comment.body}
                                         </Typography.Paragraph>
-                                        {currentPost.can?.comment && onReportComment && (
-                                            <Button type="link" size="small" onClick={() => onReportComment(comment)}>
-                                                Report comment
-                                            </Button>
-                                        )}
+
+                                        {currentPost.can?.comment &&
+                                            onReportComment && (
+                                                <Button
+                                                    className="!h-auto !px-0 !pt-0.5 !text-xs"
+                                                    type="link"
+                                                    size="small"
+                                                    onClick={() =>
+                                                        onReportComment(comment)
+                                                    }
+                                                >
+                                                    Report
+                                                </Button>
+                                            )}
                                     </div>
                                 </div>
                             ))}
@@ -346,7 +347,10 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
 
                     {currentPost.can?.comment && commentsLoaded && (
                         <div className="flex items-end gap-2">
-                            <label className="sr-only" htmlFor={`community-comment-${post.id}`}>
+                            <label
+                                className="sr-only"
+                                htmlFor={`community-comment-${post.id}`}
+                            >
                                 Write a comment
                             </label>
                             <Input.TextArea
@@ -354,24 +358,23 @@ export default function CommunityPostActionBar({ post, onReportComment }) {
                                 value={commentBody}
                                 maxLength={1000}
                                 autoSize={{
-                                    minRows: 2,
+                                    minRows: 1,
                                     maxRows: 4,
                                 }}
-                                placeholder="Write a comment..."
+                                placeholder="Write a reply…"
                                 onChange={(event) =>
-                                    setCommentBody(
-                                        event.target.value,
-                                    )
+                                    setCommentBody(event.target.value)
                                 }
                             />
 
                             <Button
                                 type="primary"
+                                size="small"
                                 loading={submittingComment}
                                 disabled={!commentBody.trim()}
                                 onClick={submitComment}
                             >
-                                Post
+                                Reply
                             </Button>
                         </div>
                     )}

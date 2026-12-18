@@ -106,12 +106,11 @@ export default function Builder({ bookOptions = [], page }) {
     };
 
     return (
-        <StaffLayout title="Student portal builder">
-            <Head title="Student portal builder" />
+        <StaffLayout title="Homepage CMS">
+            <Head title="Homepage CMS" />
             <PageHeader
-                eyebrow="Content management"
-                title="Student portal builder"
-                description="Design the editable homepage area while member tools and loan actions stay protected."
+                title="Homepage CMS"
+                description="Configure editorial sections shown below a student's personal loans and library card."
                 actions={
                     <Flex align="center" gap={8} wrap>
                         <span aria-live="polite" className={`cms-builder-save-status is-${status}`} role="status">

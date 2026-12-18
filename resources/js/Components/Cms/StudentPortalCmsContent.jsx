@@ -1,10 +1,10 @@
+import BookCover from '@/Components/Books/BookCover';
 import InertiaButton from '@/Components/InertiaButton';
-import BookOutlined from '@ant-design/icons/BookOutlined';
 import LeftOutlined from '@ant-design/icons/LeftOutlined';
 import NotificationOutlined from '@ant-design/icons/NotificationOutlined';
-import ReadOutlined from '@ant-design/icons/ReadOutlined';
 import RightOutlined from '@ant-design/icons/RightOutlined';
-import { Card, Carousel, Col, Empty, Flex, Row, Tag, Typography } from 'antd';
+import { Link } from '@inertiajs/react';
+import { Button, Carousel, Empty, Typography } from 'antd';
 
 const targetRoutes = {
     account: 'profile.edit',
@@ -12,11 +12,15 @@ const targetRoutes = {
 };
 
 function CmsBlockBody({ body, bodyFormat, className }) {
+    if (!body) {
+        return null;
+    }
+
     if (bodyFormat === 'html') {
         return (
             <div
                 className="cms-portal-section-copy-rich"
-                dangerouslySetInnerHTML={{ __html: body ?? '' }}
+                dangerouslySetInnerHTML={{ __html: body }}
             />
         );
     }
@@ -29,49 +33,63 @@ function CmsBlockBody({ body, bodyFormat, className }) {
 }
 
 function HeroBlock({ block }) {
+    const hasMedia = Boolean(block.data.media_url);
+
     return (
-        <section
-            className="cms-portal-hero"
-            style={
-                block.data.media_url
-                    ? { backgroundImage: `url("${block.data.media_url}")` }
-                    : undefined
-            }
-        >
-            <Typography.Text className="cms-portal-eyebrow">
-                {block.data.eyebrow}
-            </Typography.Text>
-            <Typography.Title level={2} className="cms-portal-hero-title">
-                {block.data.heading}
-            </Typography.Title>
-            <CmsBlockBody
-                body={block.data.body}
-                bodyFormat={block.data.body_format}
-                className="cms-portal-hero-copy"
-            />
+        <section className={`cms-portal-hero${hasMedia ? ' has-media' : ''}`}>
+            <div className="min-w-0">
+                {block.data.eyebrow && (
+                    <Typography.Text className="cms-portal-eyebrow">
+                        {block.data.eyebrow}
+                    </Typography.Text>
+                )}
+                {block.data.heading && (
+                    <Typography.Title level={2} className="cms-portal-hero-title">
+                        {block.data.heading}
+                    </Typography.Title>
+                )}
+                <CmsBlockBody
+                    body={block.data.body}
+                    bodyFormat={block.data.body_format}
+                    className="cms-portal-hero-copy"
+                />
+            </div>
+
+            {hasMedia && (
+                <div className="cms-portal-hero-media">
+                    <img
+                        alt={block.data.heading || 'Library highlight'}
+                        loading="lazy"
+                        src={block.data.media_url}
+                    />
+                </div>
+            )}
         </section>
     );
 }
 
 function AnnouncementBlock({ block }) {
     return (
-        <Card className="cms-portal-card cms-portal-announcement">
-            <Flex align="flex-start" gap={14}>
-                <span className="cms-portal-icon">
-                    <NotificationOutlined aria-hidden="true" />
-                </span>
-                <div>
+        <section
+            aria-label={block.data.heading || 'Library announcement'}
+            className="cms-portal-announcement"
+        >
+            <span className="cms-portal-announcement-icon" aria-hidden="true">
+                <NotificationOutlined />
+            </span>
+            <div className="min-w-0 flex-1">
+                {block.data.heading && (
                     <Typography.Title level={3} className="cms-portal-block-title">
                         {block.data.heading}
                     </Typography.Title>
-                    <CmsBlockBody
-                        body={block.data.body}
-                        bodyFormat={block.data.body_format}
-                        className="cms-portal-block-copy"
-                    />
-                </div>
-            </Flex>
-        </Card>
+                )}
+                <CmsBlockBody
+                    body={block.data.body}
+                    bodyFormat={block.data.body_format}
+                    className="cms-portal-block-copy"
+                />
+            </div>
+        </section>
     );
 }
 
@@ -87,28 +105,89 @@ function BookCarouselArrow({ direction, ...props }) {
         <button
             {...arrowProps}
             aria-label={isPrevious ? 'Previous slide' : 'Next slide'}
-            className={['cms-portal-carousel-arrow', className].filter(Boolean).join(' ')}
+            className={['cms-portal-carousel-arrow', className]
+                .filter(Boolean)
+                .join(' ')}
             type="button"
         >
-            {isPrevious ? <LeftOutlined aria-hidden="true" /> : <RightOutlined aria-hidden="true" />}
+            {isPrevious ? (
+                <LeftOutlined aria-hidden="true" />
+            ) : (
+                <RightOutlined aria-hidden="true" />
+            )}
         </button>
     );
 }
 
-function BookCollectionBlock({ block, booksById }) {
+function CmsBookCard({ book, interactive }) {
+    const categoryName =
+        typeof book.category === 'string'
+            ? book.category
+            : book.category?.name ?? book.category_name ?? null;
+    const hasAvailability = typeof book.available_copies === 'number';
+    const isAvailable = hasAvailability ? book.available_copies > 0 : null;
+
+    const cardInner = (
+        <>
+            <div className="cms-portal-book-card-media">
+                <BookCover book={book} size="card" />
+            </div>
+            <div className="cms-portal-book-card-body">
+                {categoryName && (
+                    <span className="rm-book-card-category">
+                        {categoryName}
+                    </span>
+                )}
+                <h3 className="cms-portal-book-card-title">{book.title}</h3>
+                <span className="cms-portal-book-card-author">
+                    {book.author}
+                </span>
+                {hasAvailability && (
+                    <span
+                        className={`rm-book-card-copies mt-1${
+                            isAvailable ? ' is-available' : ''
+                        }`}
+                    >
+                        {isAvailable
+                            ? `${book.available_copies} available`
+                            : 'Unavailable'}
+                    </span>
+                )}
+            </div>
+        </>
+    );
+
+    if (!interactive) {
+        return <div className="cms-portal-book-card">{cardInner}</div>;
+    }
+
+    return (
+        <Link
+            className="cms-portal-book-card"
+            href={route('member.books.index', { search: book.title })}
+            prefetch
+        >
+            {cardInner}
+        </Link>
+    );
+}
+
+function BookCollectionBlock({ block, booksById, interactive }) {
     const books = (block.data.book_ids ?? [])
         .map((bookId) => booksById[bookId])
         .filter(Boolean);
-    const shouldUseCarousel = books.length > 3;
+    const shouldUseCarousel = books.length > 4;
 
     const bookGrid = (
-        <Row gutter={[16, 16]}>
+        <div className="cms-portal-collection-grid">
             {books.map((book) => (
-                <Col key={book.id} lg={8} sm={12} xs={24}>
-                    <BookCard book={book} />
-                </Col>
+                <CmsBookCard
+                    key={book.id}
+                    book={book}
+                    interactive={interactive}
+                />
             ))}
-        </Row>
+        </div>
     );
 
     const bookCarousel = (
@@ -128,22 +207,22 @@ function BookCollectionBlock({ block, booksById }) {
                 prevArrow={<BookCarouselArrow direction="previous" />}
                 responsive={[
                     {
-                        breakpoint: 960,
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 3,
+                            slidesToScroll: 1,
+                        },
+                    },
+                    {
+                        breakpoint: 720,
                         settings: {
                             slidesToShow: 2,
                             slidesToScroll: 1,
                         },
                     },
-                    {
-                        breakpoint: 640,
-                        settings: {
-                            slidesToShow: 1,
-                            slidesToScroll: 1,
-                        },
-                    },
                 ]}
                 slidesToScroll={1}
-                slidesToShow={3}
+                slidesToShow={4}
                 swipeToSlide
             >
                 {books.map((book, index) => (
@@ -154,7 +233,7 @@ function BookCollectionBlock({ block, booksById }) {
                         key={book.id}
                         role="group"
                     >
-                        <BookCard book={book} />
+                        <CmsBookCard book={book} interactive={interactive} />
                     </div>
                 ))}
             </Carousel>
@@ -163,23 +242,35 @@ function BookCollectionBlock({ block, booksById }) {
 
     return (
         <section className="cms-portal-section">
-            <Flex align="end" justify="space-between" gap={16} wrap>
-                <div>
-                    <Typography.Title level={2} className="cms-portal-section-title">
-                        {block.data.heading}
-                    </Typography.Title>
-                    <Typography.Paragraph className="cms-portal-section-copy">
-                        {block.data.body}
-                    </Typography.Paragraph>
+            <div className="cms-portal-collection-head">
+                <div className="min-w-0">
+                    {block.data.heading && (
+                        <Typography.Title
+                            level={2}
+                            className="cms-portal-section-title"
+                        >
+                            {block.data.heading}
+                        </Typography.Title>
+                    )}
+                    {block.data.body && (
+                        <Typography.Paragraph className="cms-portal-section-copy">
+                            {block.data.body}
+                        </Typography.Paragraph>
+                    )}
                 </div>
-                <Tag icon={<BookOutlined />}>{books.length} selected</Tag>
-            </Flex>
+                <span className="rm-pill rm-pill-neutral">
+                    {books.length} {books.length === 1 ? 'title' : 'titles'}
+                </span>
+            </div>
+
             {books.length === 0 ? (
-                <Empty
-                    className="cms-portal-empty"
-                    description="No books have been selected yet."
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                />
+                <div className="rm-surface py-6">
+                    <Empty
+                        className="cms-portal-empty"
+                        description="No books have been selected for this shelf yet."
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    />
+                </div>
             ) : shouldUseCarousel ? (
                 bookCarousel
             ) : (
@@ -198,9 +289,14 @@ function ImageBlock({ block }) {
         <figure className="cms-portal-image-block">
             <img
                 alt={block.data.alt ?? ''}
-                className="w-full rounded-lg object-cover"
+                loading="lazy"
                 src={block.data.media_url}
             />
+            {block.data.alt && (
+                <figcaption className="cms-portal-image-caption">
+                    {block.data.alt}
+                </figcaption>
+            )}
         </figure>
     );
 }
@@ -208,9 +304,11 @@ function ImageBlock({ block }) {
 function RichTextBlock({ block }) {
     return (
         <section className="cms-portal-rich-text">
-            <Typography.Title level={2} className="cms-portal-section-title">
-                {block.data.heading}
-            </Typography.Title>
+            {block.data.heading && (
+                <Typography.Title level={2} className="cms-portal-section-title">
+                    {block.data.heading}
+                </Typography.Title>
+            )}
             <CmsBlockBody
                 body={block.data.body}
                 bodyFormat={block.data.body_format}
@@ -220,62 +318,33 @@ function RichTextBlock({ block }) {
     );
 }
 
-function CallToActionBlock({ block }) {
+function CallToActionBlock({ block, interactive }) {
     const routeName = targetRoutes[block.data.target] ?? targetRoutes.catalogue;
 
     return (
         <section className="cms-portal-cta">
-            <div>
-                <Typography.Title level={2} className="cms-portal-cta-title">
-                    {block.data.heading}
-                </Typography.Title>
-                <Typography.Paragraph className="cms-portal-cta-copy">
-                    {block.data.body}
-                </Typography.Paragraph>
+            <div className="min-w-0">
+                {block.data.heading && (
+                    <Typography.Title level={2} className="cms-portal-cta-title">
+                        {block.data.heading}
+                    </Typography.Title>
+                )}
+                {block.data.body && (
+                    <Typography.Paragraph className="cms-portal-cta-copy">
+                        {block.data.body}
+                    </Typography.Paragraph>
+                )}
             </div>
-            <InertiaButton href={route(routeName)} size="large" type="primary">
-                {block.data.label}
-            </InertiaButton>
-        </section>
-    );
-}
-
-function BookCard({ book }) {
-    return (
-        <Card className="cms-portal-book" size="small">
-            {book.cover_url ? (
-                <img
-                    alt={`Cover of ${book.title}`}
-                    className="cms-portal-book-cover"
-                    loading="lazy"
-                    src={book.cover_url}
-                />
+            {interactive ? (
+                <InertiaButton href={route(routeName)} type="primary">
+                    {block.data.label || 'Browse catalogue'}
+                </InertiaButton>
             ) : (
-                <div
-                    aria-label={`No cover available for ${book.title}`}
-                    className="cms-portal-book-cover-placeholder"
-                    role="img"
-                >
-                    <BookOutlined aria-hidden="true" />
-                    <span>No cover</span>
-                </div>
+                <Button type="primary">
+                    {block.data.label || 'Browse catalogue'}
+                </Button>
             )}
-
-            <span className="cms-portal-book-mark">
-                <ReadOutlined aria-hidden="true" />
-            </span>
-
-            <Typography.Title
-                className="cms-portal-book-title"
-                level={4}
-            >
-                {book.title}
-            </Typography.Title>
-
-            <Typography.Text type="secondary">
-                {book.author}
-            </Typography.Text>
-        </Card>
+        </section>
     );
 }
 
@@ -288,17 +357,34 @@ const renderers = {
     rich_text: RichTextBlock,
 };
 
-export default function StudentPortalCmsContent({ books = [], content }) {
+export default function StudentPortalCmsContent({
+    books = [],
+    content,
+    interactive = true,
+}) {
     const booksById = Object.fromEntries(books.map((book) => [book.id, book]));
-    const blocks = Array.isArray(content?.blocks) ? content.blocks : [];
+    const visibleBlocks = (
+        Array.isArray(content?.blocks) ? content.blocks : []
+    ).filter((block) => renderers[block.type] && block.is_visible !== false);
 
-    return blocks.map((block) => {
-        const Block = renderers[block.type];
+    if (visibleBlocks.length === 0) {
+        return null;
+    }
 
-        if (!Block || block.is_visible === false) {
-            return null;
-        }
+    return (
+        <div className="cms-portal-stack">
+            {visibleBlocks.map((block) => {
+                const Block = renderers[block.type];
 
-        return <Block key={block.id} block={block} booksById={booksById} />;
-    });
+                return (
+                    <Block
+                        key={block.id}
+                        block={block}
+                        booksById={booksById}
+                        interactive={interactive}
+                    />
+                );
+            })}
+        </div>
+    );
 }

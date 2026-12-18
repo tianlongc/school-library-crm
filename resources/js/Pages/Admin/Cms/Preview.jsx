@@ -1,40 +1,108 @@
 import StudentPortalCmsContent from '@/Components/Cms/StudentPortalCmsContent';
 import MemberLayout from '@/Layouts/MemberLayout';
-import IdcardOutlined from '@ant-design/icons/IdcardOutlined';
+import { BRAND_NAME } from '@/Utils/brand';
 import LockOutlined from '@ant-design/icons/LockOutlined';
-import ReadOutlined from '@ant-design/icons/ReadOutlined';
+import SearchOutlined from '@ant-design/icons/SearchOutlined';
 import { Head } from '@inertiajs/react';
-import { Alert, Card, Col, Flex, Row, Tag, Typography } from 'antd';
+import { Alert, Button, Input, Typography } from 'antd';
 
 export default function Preview({ content, homepageBooks = [] }) {
     return (
         <MemberLayout>
-            <Head title="Draft preview - Student portal" />
+            <Head title="Draft preview - Student homepage" />
             <Alert
                 className="cms-preview-banner"
-                description="Only authenticated administrators can see this draft. Students still see the published version."
+                description="Only authenticated administrators can see this draft. Students continue seeing the published version until you publish."
                 icon={<LockOutlined />}
                 showIcon
                 title="Private draft preview"
                 type="info"
             />
-            <Row className="member-dashboard-intro" gutter={[32, 32]} align="top">
-                <Col xs={24} lg={15}>
-                    <Typography.Title level={1} className="member-welcome-title">Welcome back, Student.</Typography.Title>
-                    <Typography.Paragraph type="secondary" className="member-welcome-copy">This fixed welcome area represents the real student dashboard context.</Typography.Paragraph>
-                </Col>
-                <Col xs={24} lg={9}>
-                    <Card className="member-card" title={<Flex align="center" gap={8}><IdcardOutlined /><span>Digital library card</span></Flex>} extra={<Tag color="success">Active</Tag>}>
-                        <Typography.Text className="member-card-number-label">Member number</Typography.Text>
-                        <Typography.Text className="member-card-number">STUDENT-001</Typography.Text>
-                    </Card>
-                </Col>
-            </Row>
-            <Card className="member-services-card" title={<Flex align="center" gap={8}><ReadOutlined /><span>Current loans</span></Flex>} extra={<Tag>Protected</Tag>}>
-                <Typography.Text type="secondary">Loan data and return actions remain outside the page builder.</Typography.Text>
-            </Card>
-            <div className="cms-preview-editable-label"><span>Editable CMS area</span></div>
-            <StudentPortalCmsContent books={homepageBooks} content={content} />
+
+            <section
+                aria-label="Preview of student hero and library card"
+                className="rm-home-hero"
+            >
+                <div className="rm-home-hero-main">
+                    <Typography.Title level={1} className="rm-home-title">
+                        Hello, Student Reader
+                    </Typography.Title>
+                    <p className="rm-home-lead">
+                        Protected application header showing how catalogue
+                        search and the member card sit above your CMS sections.
+                    </p>
+                    <div className="rm-home-search">
+                        <Input
+                            disabled
+                            placeholder="Search by title, author, or ISBN"
+                            prefix={<SearchOutlined aria-hidden="true" />}
+                        />
+                        <Button disabled type="primary">
+                            Search
+                        </Button>
+                    </div>
+                </div>
+
+                <aside
+                    aria-label="Sample digital library card"
+                    className="rm-library-card"
+                >
+                    <div className="rm-library-card-top">
+                        <span className="rm-library-card-brand">
+                            {BRAND_NAME} · Library Card
+                        </span>
+                        <span className="rm-library-card-status">Active</span>
+                    </div>
+                    <div className="rm-library-card-number" translate="no">
+                        RMB-0042
+                    </div>
+                    <div className="rm-library-card-bottom">
+                        <span className="rm-library-card-holder">
+                            Student Reader
+                        </span>
+                        <span>2 active loans</span>
+                    </div>
+                </aside>
+            </section>
+
+            <section className="rm-home-section">
+                <div className="rm-section-head">
+                    <div>
+                        <Typography.Title
+                            className="rm-section-title"
+                            level={2}
+                        >
+                            Your current loans
+                        </Typography.Title>
+                        <p className="rm-section-subtitle">
+                            Protected personal circulation area managed by the
+                            library system.
+                        </p>
+                    </div>
+                    <span className="rm-pill rm-pill-neutral">Protected</span>
+                </div>
+                <div className="rm-loan-panel">
+                    <div className="rm-loan-empty">
+                        <div className="rm-loan-empty-copy">
+                            <p>Student loan rows appear here automatically.</p>
+                            <span>
+                                Due dates, overdue alerts, and return requests
+                                stay outside the CMS.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div className="cms-preview-editable-label">
+                <span>Administrator-configured CMS sections</span>
+            </div>
+
+            <StudentPortalCmsContent
+                books={homepageBooks}
+                content={content}
+                interactive={false}
+            />
         </MemberLayout>
     );
 }

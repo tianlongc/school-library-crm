@@ -1,14 +1,22 @@
-import PageHeader from '@/Components/PageHeader';
 import MemberLayout from '@/Layouts/MemberLayout';
 import { isCancelledRequest, jsonRequest } from '@/Utils/jsonRequest';
 import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
 import { Head, router } from '@inertiajs/react';
-import { Alert, Button, Divider, Empty, FloatButton, Select, Skeleton } from 'antd';
+import {
+    Alert,
+    Button,
+    Divider,
+    Empty,
+    FloatButton,
+    Select,
+    Skeleton,
+    Typography,
+} from 'antd';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import CommunityFeed from './Components/CommunityFeed';
-import CreatePostCard from './Components/CreatePostCard';
 import CommunityCategoryNav from './Components/CommunityCategoryNav';
+import CommunityFeed from './Components/CommunityFeed';
 import CommunityGuidelinesCard from './Components/CommunityGuidelinesCard';
+import CreatePostCard from './Components/CreatePostCard';
 import TrendingBooksCard from './Components/TrendingBooksCard';
 
 const COMMUNITY_PAGE_SIZE = 10;
@@ -21,7 +29,9 @@ export default function Index({
     trendingBooks,
 }) {
     const [posts, setPosts] = useState(initialPosts.data ?? []);
-    const [nextCursor, setNextCursor] = useState(initialPosts.meta?.next_cursor ?? null);
+    const [nextCursor, setNextCursor] = useState(
+        initialPosts.meta?.next_cursor ?? null,
+    );
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadError, setLoadError] = useState('');
     const [failedCursor, setFailedCursor] = useState(null);
@@ -29,6 +39,11 @@ export default function Index({
     const sentinelRef = useRef(null);
     const loadingRef = useRef(false);
     const abortControllerRef = useRef(null);
+
+    const selectedCategoryLabel =
+        categoryOptions.find(
+            (category) => category.value === selectedCategoryId,
+        )?.label ?? null;
 
     useEffect(() => {
         setPosts(initialPosts.data ?? []);
@@ -52,9 +67,7 @@ export default function Index({
 
             try {
                 const payload = await jsonRequest({
-                    url: route(
-                        'member.community.feed',
-                    ),
+                    url: route('member.community.feed'),
                     method: 'POST',
                     data: {
                         cursor,
@@ -96,7 +109,9 @@ export default function Index({
                     setLoadingMore(false);
                 }
             }
-        }, [nextCursor, selectedCategoryId]);
+        },
+        [nextCursor, selectedCategoryId],
+    );
 
     const handleCategoryChange = useCallback((categoryId) => {
         abortControllerRef.current?.abort();
@@ -128,22 +143,28 @@ export default function Index({
             return;
         }
 
-        const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                void loadMore(nextCursor);
-            }
-        }, { rootMargin: '300px 0px' });
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    void loadMore(nextCursor);
+                }
+            },
+            { rootMargin: '300px 0px' },
+        );
 
         observer.observe(sentinelRef.current);
 
         return () => observer.disconnect();
     }, [loadError, loadMore, loadingMore, nextCursor]);
 
-    useEffect(() => () => {
-        abortControllerRef.current?.abort();
-        abortControllerRef.current = null;
-        loadingRef.current = false;
-    }, []);
+    useEffect(
+        () => () => {
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
+            loadingRef.current = false;
+        },
+        [],
+    );
 
     const handlePostCreated = useCallback((newPost) => {
         if (!newPost) {
@@ -164,18 +185,23 @@ export default function Index({
 
     return (
         <MemberLayout wide>
-            <Head title="Community" />
+            <Head title="Reading Community" />
 
-            <div className="grid w-full grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[minmax(0,1fr)_280px]">
-                <div className="lg:col-span-2">
-                    <PageHeader
-                        title="Community"
-                        description="Share a title, ask a question, or recommend your next read."
-                        className="!mb-0 !pb-3"
-                    />
-                </div>
+            <div className="rm-community-shell">
+                <header className="rm-community-header">
+                    <Typography.Title level={1} className="rm-home-title">
+                        Reading community
+                    </Typography.Title>
+                    <p className="rm-home-lead !mb-0">
+                        Share book notes, recommend a title to classmates, or
+                        ask what to read next.
+                    </p>
+                </header>
 
-                <section aria-label="Community feed" className="min-w-0 space-y-4">
+                <section
+                    aria-label="Community discussions"
+                    className="rm-community-feed-col"
+                >
                     <div className="hidden md:block">
                         <CommunityCategoryNav
                             categoryOptions={categoryOptions}
@@ -184,18 +210,15 @@ export default function Index({
                         />
                     </div>
 
-                    <label className="block space-y-2 md:hidden">
-                        <span className="text-sm font-medium text-slate-700">
-                            Filter by category
-                        </span>
-
+                    <label className="block space-y-1.5 md:hidden">
+                        <span className="rm-field-label">Subject</span>
                         <Select
-                            aria-label="Filter community posts by category"
+                            aria-label="Filter community posts by subject"
                             allowClear
                             className="w-full"
                             onChange={handleCategoryChange}
                             options={categoryOptions}
-                            placeholder="All categories"
+                            placeholder="All subjects"
                             value={selectedCategoryId ?? undefined}
                         />
                     </label>
@@ -213,13 +236,34 @@ export default function Index({
                                 title="Posts could not be loaded"
                                 description={loadError}
                                 action={
-                                    <Button onClick={() => loadMore(failedCursor)}>
+                                    <Button
+                                        onClick={() => loadMore(failedCursor)}
+                                    >
                                         Retry
                                     </Button>
                                 }
                             />
                         ) : (
-                            <Empty description="No posts yet. Be the first to share something." />
+                            <div className="rm-surface px-6 py-12">
+                                <Empty
+                                    description={
+                                        selectedCategoryLabel
+                                            ? `No discussions tagged under ${selectedCategoryLabel} yet.`
+                                            : 'No discussions yet. Share a book note or recommendation to start.'
+                                    }
+                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                >
+                                    {selectedCategoryId && (
+                                        <Button
+                                            onClick={() =>
+                                                handleCategoryChange(null)
+                                            }
+                                        >
+                                            View all subjects
+                                        </Button>
+                                    )}
+                                </Empty>
+                            </div>
                         )
                     ) : (
                         <>
@@ -229,12 +273,24 @@ export default function Index({
                                 onDeleted={handlePostDeleted}
                             />
 
-                            {nextCursor && <div ref={sentinelRef} aria-hidden="true" />}
+                            {nextCursor && (
+                                <div ref={sentinelRef} aria-hidden="true" />
+                            )}
 
                             {loadingMore && (
-                                <div role="status" aria-live="polite">
-                                    <span className="sr-only">Loading more posts</span>
-                                    <Skeleton active avatar paragraph={{ rows: 2 }} />
+                                <div
+                                    className="rm-post-card"
+                                    role="status"
+                                    aria-live="polite"
+                                >
+                                    <span className="sr-only">
+                                        Loading more posts
+                                    </span>
+                                    <Skeleton
+                                        active
+                                        avatar
+                                        paragraph={{ rows: 2 }}
+                                    />
                                 </div>
                             )}
 
@@ -247,7 +303,9 @@ export default function Index({
                                     action={
                                         <Button
                                             disabled={loadingMore}
-                                            onClick={() => loadMore(failedCursor)}
+                                            onClick={() =>
+                                                loadMore(failedCursor)
+                                            }
                                         >
                                             Retry
                                         </Button>
@@ -256,15 +314,15 @@ export default function Index({
                             )}
 
                             {!nextCursor && !loadingMore && !loadError && (
-                                <Divider plain>
-                                    You have reached the bottom of the community!
+                                <Divider plain className="!my-2 !text-xs">
+                                    You have reached the end of the reading feed
                                 </Divider>
                             )}
                         </>
                     )}
                 </section>
 
-                <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
+                <aside className="rm-community-sidebar">
                     <TrendingBooksCard books={trendingBooks} />
                     <CommunityGuidelinesCard />
                 </aside>
@@ -274,7 +332,6 @@ export default function Index({
                 aria-label="Back to top"
                 tooltip="Back to top"
                 visibilityHeight={600}
-                showProgress
                 style={{
                     bottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
                     insetInlineEnd: 24,

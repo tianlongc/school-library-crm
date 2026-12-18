@@ -1,42 +1,30 @@
 import { jsonRequest } from '@/Utils/jsonRequest';
 import { getLaravelValidationErrors } from '@/Utils/laravelValidation';
 import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
-import { PictureOutlined, PlusOutlined } from '@ant-design/icons';
+import { BookOutlined, PictureOutlined } from '@ant-design/icons';
 import { useForm, usePage } from '@inertiajs/react';
 import {
-    App as AntdApp,
     Alert,
+    App as AntdApp,
     Avatar,
     Button,
-    Card,
     Form,
     Image,
     Input,
     Select,
     Tag,
-    Tooltip,
     Typography,
     Upload,
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
-export default function CreatePostCard({
-    bookOptions,
-    onCreated,
-}) {
+export default function CreatePostCard({ bookOptions, onCreated }) {
     const { message } = AntdApp.useApp();
     const { auth } = usePage().props;
     const authorName = auth?.user?.name?.trim() || 'You';
     const authorInitial = authorName.charAt(0).toUpperCase();
 
-    const {
-        data,
-        setData,
-        errors,
-        setError,
-        clearErrors,
-        reset,
-    } = useForm({
+    const { data, setData, errors, setError, clearErrors, reset } = useForm({
         body: '',
         book_id: null,
     });
@@ -76,9 +64,7 @@ export default function CreatePostCard({
     const clearImageErrors = () => {
         clearErrors(
             ...Object.keys(errors).filter(
-                (field) =>
-                    field === 'images' ||
-                    field.startsWith('images.'),
+                (field) => field === 'images' || field.startsWith('images.'),
             ),
         );
     };
@@ -88,9 +74,7 @@ export default function CreatePostCard({
             file.preview = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
 
-                reader.readAsDataURL(
-                    file.originFileObj ?? file,
-                );
+                reader.readAsDataURL(file.originFileObj ?? file);
                 reader.onload = () => resolve(reader.result);
                 reader.onerror = reject;
             });
@@ -121,9 +105,7 @@ export default function CreatePostCard({
 
         try {
             const payload = await jsonRequest({
-                url: route(
-                    'member.community.posts.store',
-                ),
+                url: route('member.community.posts.store'),
                 method: 'POST',
                 data: formData,
             });
@@ -134,8 +116,7 @@ export default function CreatePostCard({
             setShowImagePicker(false);
 
             message.success(
-                payload.message ??
-                    'Your post has been published.',
+                payload.message ?? 'Your post has been published.',
             );
 
             await onCreated?.(payload.post);
@@ -160,29 +141,33 @@ export default function CreatePostCard({
 
     if (!expanded) {
         return (
-            <Card className="rounded-2xl shadow-sm" size="small" variant="borderless">
-                <Button
-                    block
+            <div className="rm-composer">
+                <button
                     aria-label="Write a community post"
-                    className="!flex !h-12 !items-center !justify-start !rounded-xl !bg-slate-50 !px-4 !text-left !text-slate-600 hover:!bg-teal-50"
-                    icon={<Avatar aria-hidden="true" size={32}>{authorInitial}</Avatar>}
+                    className="rm-composer-collapsed"
                     onClick={() => setExpanded(true)}
                     ref={compactButtonRef}
-                    type="text"
+                    type="button"
                 >
-                    {data.body.trim()
-                        ? 'Continue your post…'
-                        : 'Share a thought, question, or book…'}
-                </Button>
-            </Card>
+                    <Avatar
+                        aria-hidden="true"
+                        className="rm-post-avatar"
+                        size={30}
+                    >
+                        {authorInitial}
+                    </Avatar>
+                    <span>
+                        {data.body.trim()
+                            ? 'Continue writing your note…'
+                            : 'Start a book discussion or share a recommendation…'}
+                    </span>
+                </button>
+            </div>
         );
     }
 
     return (
-        <Card
-            className="overflow-hidden rounded-2xl shadow-sm"
-            variant="borderless"
-        >
+        <div className="rm-composer">
             <Form layout="vertical" onFinish={submit} requiredMark={false}>
                 {requestError && (
                     <Alert
@@ -194,7 +179,8 @@ export default function CreatePostCard({
                 )}
 
                 <Form.Item
-                    label="Post"
+                    className="!mb-3"
+                    label="Share with fellow readers"
                     htmlFor="community-post-body"
                     required
                     validateStatus={errors.body ? 'error' : undefined}
@@ -207,27 +193,26 @@ export default function CreatePostCard({
                             minRows: 3,
                             maxRows: 8,
                         }}
-                        className="text-base"
                         value={data.body}
                         maxLength={2000}
                         showCount
-                        placeholder="Share your thoughts ..."
+                        placeholder="What are you reading, or what book would you recommend?"
                         onChange={(event) => {
-                            setData(
-                                'body',
-                                event.target.value,
-                            );
-
+                            setData('body', event.target.value);
                             clearErrors('body');
                         }}
                     />
-
                 </Form.Item>
 
                 {(showImagePicker || fileList.length > 0) && (
                     <div className="mt-3">
-                        <Typography.Text strong>Images (optional)</Typography.Text>
-                        <Typography.Paragraph className="mb-2" type="secondary">
+                        <Typography.Text strong className="text-xs">
+                            Photos (optional)
+                        </Typography.Text>
+                        <Typography.Paragraph
+                            className="!mb-2 !text-xs"
+                            type="secondary"
+                        >
                             Up to 4 JPEG, PNG, or WebP images, 5 MB each.
                         </Typography.Paragraph>
                         <Upload
@@ -256,8 +241,8 @@ export default function CreatePostCard({
 
                 {showBookPicker && (
                     <Form.Item
-                        className="mt-3"
-                        label="Related book (optional)"
+                        className="!mb-3 mt-3"
+                        label="Attached book (optional)"
                         htmlFor="community-post-book"
                         validateStatus={errors.book_id ? 'error' : undefined}
                         help={errors.book_id}
@@ -267,19 +252,14 @@ export default function CreatePostCard({
                             className="w-full"
                             value={data.book_id ?? undefined}
                             options={bookOptions}
-                            placeholder="Add a related book"
+                            placeholder="Search a title from the school catalogue"
                             allowClear
                             showSearch={{ optionFilterProp: 'label' }}
                             onChange={(value) => {
-                                setData(
-                                    'book_id',
-                                    value ?? null,
-                                );
-
+                                setData('book_id', value ?? null);
                                 clearErrors('book_id');
                             }}
                         />
-
                     </Form.Item>
                 )}
 
@@ -305,40 +285,36 @@ export default function CreatePostCard({
                     />
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                    <div className="flex items-center gap-1">
-                        <Tooltip title="Add images">
-                            <Button
-                                type="text"
-                                icon={<PictureOutlined />}
-                                aria-label="Add images"
-                                aria-expanded={showImagePicker}
-                                onClick={() =>
-                                    setShowImagePicker(
-                                        (current) => !current,
-                                    )
-                                }
-                            />
-                        </Tooltip>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rm-border)] pt-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Button
+                            size="small"
+                            type={showBookPicker ? 'default' : 'text'}
+                            icon={<BookOutlined aria-hidden="true" />}
+                            aria-expanded={showBookPicker}
+                            onClick={() =>
+                                setShowBookPicker((current) => !current)
+                            }
+                        >
+                            Attach book
+                        </Button>
 
-                        <Tooltip title="Add a related book">
-                            <Button
-                                type="text"
-                                icon={<PlusOutlined />}
-                                aria-label="Add a related book"
-                                aria-expanded={showBookPicker}
-                                onClick={() =>
-                                    setShowBookPicker(
-                                        (current) => !current,
-                                    )
-                                }
-                            />
-                        </Tooltip>
+                        <Button
+                            size="small"
+                            type={showImagePicker ? 'default' : 'text'}
+                            icon={<PictureOutlined aria-hidden="true" />}
+                            aria-expanded={showImagePicker}
+                            onClick={() =>
+                                setShowImagePicker((current) => !current)
+                            }
+                        >
+                            Add photos
+                        </Button>
 
                         {selectedBook && !showBookPicker && (
                             <Tag
                                 closable
-                                className="m-0"
+                                className="!m-0"
                                 onClose={() => {
                                     setData('book_id', null);
                                     clearErrors('book_id');
@@ -355,7 +331,7 @@ export default function CreatePostCard({
                             disabled={submitting}
                             onClick={minimizeComposer}
                         >
-                            Minimize
+                            Cancel
                         </Button>
                         <Button
                             type="primary"
@@ -363,11 +339,11 @@ export default function CreatePostCard({
                             loading={submitting}
                             disabled={!data.body.trim()}
                         >
-                            Post
+                            Publish note
                         </Button>
                     </div>
                 </div>
             </Form>
-        </Card>
+        </div>
     );
 }
