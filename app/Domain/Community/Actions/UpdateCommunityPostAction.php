@@ -84,7 +84,9 @@ class UpdateCommunityPostAction
 
         return $post->refresh()->load([
             'author:id,name',
-            'book:id,title,author,isbn',
+            'book:id,title,author,isbn,category_id',
+            'book.category:id,name',
+            'book.media',
             'media',
         ]);
     }

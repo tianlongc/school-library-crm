@@ -135,7 +135,7 @@ class CmsController extends Controller
     }
 
     /**
-     * @return list<array{value: int, label: string, id: int, title: string, author: string}>
+     * @return list<array{value: int, label: string, id: int, title: string, author: string, cover_url: ?string, category: ?array{id: int, name: string}}>
      */
     private function bookOptions(BookQuery $bookQuery): array
     {
@@ -147,6 +147,12 @@ class CmsController extends Controller
                 'title' => $book->title,
                 'author' => $book->author,
                 'cover_url' => $book->getFirstMediaUrl('cover') ?: null,
+                'category' => $book->category
+                    ? [
+                        'id' => $book->category->id,
+                        'name' => $book->category->name,
+                    ]
+                    : null,
             ])
             ->values()
             ->all();

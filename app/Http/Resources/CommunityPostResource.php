@@ -21,7 +21,6 @@ class CommunityPostResource extends JsonResource
             'status' => $this->status->value,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
-            'updated_at' => $this->updated_at->toIso8601String(),
             'author' => [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
@@ -34,6 +33,12 @@ class CommunityPostResource extends JsonResource
                         'title' => $this->book->title,
                         'author' => $this->book->author,
                         'isbn' => $this->book->isbn,
+                        'cover_url' => $this->book->relationLoaded('media')
+                            ? ($this->book->getFirstMediaUrl('cover') ?: null)
+                            : null,
+                        'category_name' => $this->book->relationLoaded('category')
+                            ? $this->book->category?->name
+                            : null,
                     ]
                     : null,
             ),

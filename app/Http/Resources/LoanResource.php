@@ -25,7 +25,14 @@ class LoanResource extends JsonResource
             'book' => [
                 'id' => $this->book->id,
                 'title' => $this->book->title,
+                'author' => $this->book->author,
                 'isbn' => $this->book->isbn,
+                'cover_url' => $this->book->relationLoaded('media')
+                    ? ($this->book->getFirstMediaUrl('cover') ?: null)
+                    : null,
+                'category_name' => $this->book->relationLoaded('category')
+                    ? $this->book->category?->name
+                    : null,
             ],
             'issued_at' => $this->issued_at?->toIso8601String(),
             'due_at' => $this->due_at?->toIso8601String(),

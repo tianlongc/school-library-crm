@@ -1,7 +1,9 @@
 <?php
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Category\Models\Category;
 use App\Domain\Cms\Models\CmsPage;
+use App\Domain\Community\Models\CommunityPost;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
@@ -216,6 +218,42 @@ it('provides every selected homepage book for carousel rendering', function () {
             ->where('homepageBooks.0.cover_url', $covers[0])
             ->where('homepageBooks.3.id', $books[3]->id)
             ->where('homepageBooks.3.cover_url', $covers[3])
+        );
+});
+
+it('provides borrowing eligibility, categories, featured books, and community highlights on the member homepage', function () {
+    $user = User::factory()->create();
+    $member = Member::factory()->for($user)->create();
+    $user->assignRole('member');
+
+    $category = Category::factory()->create(['name' => 'Fiksyen']);
+    $book = Book::factory()->create([
+        'title' => 'Cerita dari Rimba',
+        'category_id' => $category->id,
+    ]);
+
+    Loan::factory()->for($member, 'member')->for($book, 'book')->create([
+        'due_at' => now()->subDay(),
+        'returned_at' => null,
+    ]);
+
+    $post = CommunityPost::factory()->create([
+        'book_id' => $book->id,
+        'body' => 'Great adventure novel for Form 3 readers.',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('member.dashboard'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Member/Dashboard')
+            ->where('borrowingEligibility.eligible', false)
+            ->where('borrowingEligibility.reason', 'overdue')
+            ->where('categories.0.id', $category->id)
+            ->where('categories.0.books_count', 1)
+            ->where('featuredBooks.0.id', $book->id)
+            ->where('communityHighlights.0.id', $post->id)
+            ->where('trendingBooks.0.id', $book->id)
         );
 });
 

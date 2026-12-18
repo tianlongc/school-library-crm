@@ -83,18 +83,39 @@ class BookQuery extends TableQuery
         ]);
     }
 
-    public function getMemberCatalog(Member $member, string $search): LengthAwarePaginator
-    {
-        return $this->buildQuery($search)
+    public function getMemberCatalog(
+        Member $member,
+        string $search = '',
+        ?int $categoryId = null,
+        string $availability = 'all',
+        string $sort = 'newest',
+    ): LengthAwarePaginator {
+        $query = $this->buildQuery($search)
+            ->when(
+                $categoryId !== null,
+                fn (Builder $builder) => $builder->where('books.category_id', $categoryId),
+            )
+            ->when(
+                $availability === 'available',
+                fn (Builder $builder) => $builder->whereRaw(
+                    'books.total_copies > (select count(*) from loans where loans.book_id = books.id and loans.returned_at is null)',
+                ),
+            )
             ->withCount([
-                'loans as active_loans_count' => fn (Builder $query) => $query
+                'loans as active_loans_count' => fn (Builder $builder) => $builder
                     ->whereNull('returned_at'),
-                'loans as member_active_loans_count' => fn (Builder $query) => $query
+                'loans as member_active_loans_count' => fn (Builder $builder) => $builder
                     ->whereBelongsTo($member)
                     ->whereNull('returned_at'),
-            ])
-            ->orderByDesc('books.created_at')
-            ->orderByDesc('books.id')
+            ]);
+
+        match ($sort) {
+            'title' => $query->orderBy('books.title')->orderBy('books.id'),
+            'author' => $query->orderBy('books.author')->orderBy('books.title')->orderBy('books.id'),
+            default => $query->orderByDesc('books.created_at')->orderByDesc('books.id'),
+        };
+
+        return $query
             ->paginate(12)
             ->withQueryString();
     }
@@ -107,8 +128,8 @@ class BookQuery extends TableQuery
     public function getCmsOptions(): Collection
     {
         return Book::query()
-            ->select(['id', 'title', 'author'])
-            ->with('media')
+            ->select(['id', 'title', 'author', 'category_id'])
+            ->with(['media', 'category:id,name'])
             ->orderBy('title')
             ->orderBy('id')
             ->get();
@@ -120,9 +141,17 @@ class BookQuery extends TableQuery
      */
     public function getCmsBooks(array $bookIds): Collection
     {
+        if ($bookIds === []) {
+            return new Collection;
+        }
+
         return Book::query()
             ->whereKey($bookIds)
-            ->with('media')
+            ->with(['media', 'category:id,name'])
+            ->withCount([
+                'loans as active_loans_count' => fn (Builder $query) => $query
+                    ->whereNull('returned_at'),
+            ])
             ->get();
     }
 
