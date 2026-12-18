@@ -46,7 +46,12 @@ class LoanController extends Controller
         return Inertia::render('Staff/Loans/Index', [
             'loans' => fn () => LoanResource::collection(
                 $this->loanList($request, $loanQuery)
-            )->additional(['meta' => ['circulation_settings' => CirculationSetting::current()->values()]]),
+            )->additional([
+                'meta' => [
+                    'circulation_settings' => CirculationSetting::current()->values(),
+                    'status_counts' => $loanQuery->getStatusCounts($request->search()),
+                ],
+            ]),
             'filters' => $request->filters(),
         ]);
     }
@@ -59,7 +64,10 @@ class LoanController extends Controller
             $this->loanList($request, $loanQuery)
         )->additional([
             'filters' => $request->filters(),
-            'meta' => ['circulation_settings' => CirculationSetting::current()->values()],
+            'meta' => [
+                'circulation_settings' => CirculationSetting::current()->values(),
+                'status_counts' => $loanQuery->getStatusCounts($request->search()),
+            ],
         ]);
     }
 

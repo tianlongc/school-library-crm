@@ -17,7 +17,11 @@ export default function WorkspaceLayout({
                 Skip to main content
             </a>
 
-            <Layout.Sider className="workspace-sider" width={272} theme="dark">
+            <Layout.Sider
+                className="workspace-sider"
+                width={232}
+                theme="light"
+            >
                 <Sidebar />
             </Layout.Sider>
 
@@ -25,12 +29,12 @@ export default function WorkspaceLayout({
                 className="workspace-drawer"
                 closable
                 destroyOnHidden
-                mask={{ blur: true, closable: true }}
+                mask={{ blur: false, closable: true }}
                 onClose={() => setSidebarOpen(false)}
                 open={sidebarOpen}
                 placement="left"
                 title="Navigation"
-                size="min(18rem, 88vw)"
+                size="min(16.5rem, 86vw)"
                 styles={{ body: { padding: 0 } }}
             >
                 <Sidebar onNavigate={() => setSidebarOpen(false)} />
@@ -43,8 +47,12 @@ export default function WorkspaceLayout({
                     title={title}
                     onMenuClick={() => setSidebarOpen(true)}
                 />
-                <Layout.Content id="main-content" tabIndex="-1" className="workspace-content">
-                    {children}
+                <Layout.Content
+                    id="main-content"
+                    tabIndex="-1"
+                    className="workspace-content"
+                >
+                    <div className="workspace-content-inner">{children}</div>
                 </Layout.Content>
             </Layout>
         </Layout>

@@ -337,4 +337,45 @@ describe('loan query', function () {
 
         expect($queriedLoan->renewals_count)->toBe(1);
     });
+
+    it('returns accurate status counts across workflow queues and search terms', function () {
+        $targetMember = Member::factory()->create(['member_number' => 'RMB-COUNT-01']);
+
+        Loan::factory()->for($targetMember, 'member')->create([
+            'due_at' => now()->addDays(5),
+            'return_requested_at' => null,
+            'returned_at' => null,
+        ]);
+        Loan::factory()->for($targetMember, 'member')->create([
+            'due_at' => now()->subDays(3),
+            'return_requested_at' => null,
+            'returned_at' => null,
+        ]);
+        Loan::factory()->create([
+            'due_at' => now()->subDays(1),
+            'return_requested_at' => now()->subHour(),
+            'returned_at' => null,
+        ]);
+        Loan::factory()->create([
+            'due_at' => now()->subDays(10),
+            'return_requested_at' => null,
+            'returned_at' => now()->subDays(2),
+        ]);
+
+        expect($this->loanQuery->getStatusCounts())->toBe([
+            'all' => 4,
+            'return_requested' => 1,
+            'overdue' => 1,
+            'active' => 1,
+            'returned' => 1,
+        ]);
+
+        expect($this->loanQuery->getStatusCounts('RMB-COUNT-01'))->toBe([
+            'all' => 2,
+            'return_requested' => 0,
+            'overdue' => 1,
+            'active' => 1,
+            'returned' => 0,
+        ]);
+    });
 });

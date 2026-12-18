@@ -1,6 +1,7 @@
 import '../css/app.css';
 import '../css/rimbun.css';
 import '../css/rimbun-auth.css';
+import '../css/rimbun-workspace.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';

@@ -530,4 +530,39 @@ describe('authenticated loan management', function () {
             ->and($loan->renewals()->count())
             ->toBe(0);
     });
+
+    it('exposes live status queue counts on loans index and query responses', function () {
+        Loan::factory()->create([
+            'due_at' => now()->addDays(4),
+            'return_requested_at' => null,
+            'returned_at' => null,
+        ]);
+        Loan::factory()->create([
+            'due_at' => now()->subDays(2),
+            'return_requested_at' => null,
+            'returned_at' => null,
+        ]);
+        Loan::factory()->create([
+            'due_at' => now()->addDay(),
+            'return_requested_at' => now()->subMinutes(10),
+            'returned_at' => null,
+        ]);
+
+        $this->get(route('staff.loans.index'))
+            ->assertSuccessful()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Staff/Loans/Index')
+                ->where('loans.meta.status_counts.all', 3)
+                ->where('loans.meta.status_counts.active', 1)
+                ->where('loans.meta.status_counts.overdue', 1)
+                ->where('loans.meta.status_counts.return_requested', 1)
+                ->where('loans.meta.status_counts.returned', 0)
+            );
+
+        $this->postJson(route('staff.loans.query'), ['status' => 'overdue'])
+            ->assertSuccessful()
+            ->assertJsonPath('meta.status_counts.all', 3)
+            ->assertJsonPath('meta.status_counts.overdue', 1)
+            ->assertJsonPath('meta.status_counts.return_requested', 1);
+    });
 });
