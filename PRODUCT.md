@@ -35,7 +35,6 @@ Unlike generic enterprise library software or dry administrative CRMs, Rimbun pa
 - **Live Welcome catalogue.** The public Welcome page (`GET /`) pulls real catalogue data from the backend (featured/recent books and real catalogue counts, backed by seeded data locally) with graceful empty-state fallback when the catalogue is empty.
 - **UI copy language.** English UI copy with the Rimbun Malay brand identity. Adding `i18n.js` or bilingual BM/EN translation infrastructure is intentionally deferred until after the UI overhaul so backend validation, mail, and UI copy stay consistent.
 - **Technical contract.** Single root Ant Design 6.6.1 `ConfigProvider` and `App` context in `resources/js/app.jsx`; Ant Design owns interactive controls, forms, tables, menus, and feedback; Tailwind CSS 3 owns layout and spacing. Do not add new npm or Composer dependencies without approval.
-- **Spec-only gate.** Stay in spec-only mode until Phase 1 visual direction and comp approval are locked and the user is ready to create the overhaul branch.
 
 ## Brand Commitments
 

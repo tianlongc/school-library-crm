@@ -1,6 +1,15 @@
 # UI and UX overhaul roadmap
 
-This document defines the phased overhaul sequence, agentic workflow rules, and open decisions required before implementation begins. Do not edit application code until the pending decisions are resolved and the branch base is confirmed.
+This document tracks the phased Rimbun UI/UX overhaul sequence, shared technical constraints, and locked product decisions.
+
+## Current status (`feat/rimbun-ui-overhaul`)
+
+| Phase | Surface | Status | Spec |
+| --- | --- | --- | --- |
+| Phase 1 | Welcome landing page, Auth flows, brand system, live catalogue shelf | Implemented | [02-phase-1-welcome-and-auth.md](02-phase-1-welcome-and-auth.md) |
+| Phase 2 | Student shell, homepage, cover-first catalogue, reading community, and Homepage CMS | Implemented | [05-member-portal-and-cms.md](05-member-portal-and-cms.md) |
+| Phase 3 | Staff workspace shell, `/staff/loans` workflow ledger, and `/staff` Circulation Command Centre | Implemented | [03-phase-3-staff-circulation.md](03-phase-3-staff-circulation.md), [04-staff-dashboard-command-centre.md](04-staff-dashboard-command-centre.md) |
+| Phase 4 | Remaining admin governance pages (`Admin/Dashboard`, `Circulation/Settings`, mail polish) | Planned | — |
 
 ## Non-negotiable technical constraints
 

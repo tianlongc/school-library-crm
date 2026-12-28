@@ -1,144 +1,131 @@
-# School Library CRM
+# Rimbun
 
-A role-based school library circulation system built with Laravel and Inertia React. It provides staff with book, category, member, and loan management while giving members a self-service catalogue and current-loan dashboard.
+Rimbun is a school library catalogue, circulation desk, and reading community platform built with Laravel 13, Inertia.js 2, React 19, Ant Design 6, and Tailwind CSS 3.
 
-## MVP capabilities
+Students discover books, track loans on their digital library card, request returns, and discuss titles in a moderated reading community. Librarians run daily circulation from an operational command centre, while administrators configure loan policies, manage roles, and publish student homepage sections through a visual CMS.
 
-### Library staff
+![Rimbun public welcome page showing live catalogue counts, announcement bar, and featured book shelf](docs/images/welcome-landing.png)
 
-- Manage books and categories.
-- See total and currently available copies for each title.
-- Search the book catalogue by title, author, or ISBN.
-- Issue, renew, and return loans.
-- View active, overdue, return-requested, and returned loans.
-- Search and manage member records.
-- Suspend, deactivate, and reactivate memberships according to role permissions.
+## Authentication previews
 
-### Members
+| Unified Sign-in | Member Registration |
+| --- | --- |
+| ![Rimbun Sign-in Page](docs/images/auth-sign-in.png) | ![Rimbun Registration Page](docs/images/auth-register.png) |
 
-- Register and sign in with a Member account.
-- Browse and search the available catalogue.
-- Borrow an available book.
-- Review current loans and due dates.
-- Request returns for their own active loans.
-- See borrowing restrictions caused by membership status or overdue loans.
+## Capabilities by role
+
+### Students (Members)
+
+- **Student homepage (`/member`)** Inline catalogue search, compact digital library card, current loans with due dates and return requests, contextual borrowing notices, subject exploration, and reading community highlights.
+- **Book catalogue (`/member/books`)** Cover-first responsive grid with typographic cloth fallbacks, debounced search (title, author, ISBN), subject filtering, availability filtering, sorting, and a book detail modal with borrow confirmation.
+- **Reading community (`/member/community`)** Constrained reading-room discussion feed with attached book reference cards, image uploads, likes, comments, link sharing, subject filters, trending books, and post/comment reporting.
+
+### Librarians (Staff)
+
+- **Circulation command centre (`/staff`)** Actionable overview strip (`Active loans`, `Due today`, `Overdue`, `Return requests`), inline queues to confirm received returns or queue overdue reminders, quick shortcuts, recent circulation ledger, and library totals.
+- **Loans workspace (`/staff/loans`)** Workflow tabs with live counts, search, issuing new loans, renewing eligible loans, and confirming physical returns.
+- **Catalogue & members (`/staff/books`, `/staff/categories`, `/staff/members`)** Manage titles with cover images, copy counts, categories, member statuses, and overdue reports with spreadsheet export.
+- **Community moderation (`/staff/community/reports`)** Review and act on student-submitted post and comment reports.
 
 ### Administrators
 
-- Access the staff workspace.
-- Manage user roles.
-- Reactivate suspended or inactive members.
+- **User management (`/admin`)** Manage staff and member roles via Spatie Permission.
+- **Circulation rules (`/admin/circulation/settings`)** Configure default loan period, maximum renewals, maximum outstanding loans, and overdue reminder cooldowns.
+- **Homepage CMS (`/admin/cms`)** Visual section builder with drag-and-drop ordering, visibility toggles, rich-text editing, autosave, optimistic version checks, revision history, private draft preview, and one-click publishing.
 
-## Membership rules
+## Membership and circulation rules
 
-| Status | Sign in | View current loans | Browse catalogue | Borrow | Return own loans |
+Authentication (`User`) and borrowing eligibility (`Member`) are separate models. Restricting a membership never locks a user out of signing in or returning books they already hold.
+
+| Member status | Sign in | View current loans | Browse catalogue | Borrow | Request return |
 | --- | --- | --- | --- | --- | --- |
 | Active | Yes | Yes | Yes | Yes | Yes |
 | Suspended | Yes | Yes | Yes | No | Yes |
 | Inactive | Yes | Yes | No | No | Yes |
 
-Authentication and borrowing status are intentionally separate. `User` represents identity and authentication, while `Member` represents the borrowing profile. Deactivating a membership therefore restricts library activity without disabling the underlying user account.
+Key circulation invariants:
 
-## Circulation rules
+- Available copies equal `total_copies` minus active unreturned loans (`returned_at IS NULL`).
+- Requesting a return marks `return_requested_at` but keeps the loan active until staff confirms physical receipt.
+- Members with overdue loans or who have reached the maximum outstanding loan limit can still browse the catalogue, while borrowing stays blocked until cleared.
+- Overdue email reminders run on demand or via the scheduler with configurable per-loan cooldowns.
 
-- Available copies are calculated as total copies minus active, unreturned loans.
-- Returned loans do not reduce availability.
-- A member cannot borrow the same title twice concurrently.
-- Members with an overdue loan cannot borrow another book until the overdue loan is returned.
-- Overdue status is derived from an unreturned loan whose due date has passed.
-- Staff can renew an eligible active loan once, adding 14 days from its current due date.
-- Returned, return-requested, and overdue loans cannot be renewed.
-- Suspended or inactive members, members with another overdue loan, and archived books are not eligible for renewal.
-- Each renewal records the staff actor and the previous and new due dates.
-- Books with active loans cannot be removed, and their copy count cannot be reduced below the number of active loans.
+## Tech stack
 
-## Technology
-
-- PHP 8.3 or newer
-- Laravel 13
-- MySQL
-- Inertia.js 2 with React 19
-- Ant Design 6 and Tailwind CSS 3
-- Spatie Laravel Permission
-- Pest 5
-- Vite 8
+- **Backend:** PHP 8.4, Laravel 13, MySQL (SQLite in-memory for Pest tests)
+- **Frontend:** Inertia.js 2, React 19, Ant Design 6.6, Tailwind CSS 3, Vite 8
+- **Packages:** Spatie Laravel Permission, Spatie Media Library, Tiptap 3, dnd-kit, Maatwebsite Excel
+- **Testing & formatting:** Pest 5, Laravel Pint
 
 ## Local setup
 
-1. Clone the repository and enter the project directory.
+1. Clone the repository and install dependencies.
 
    ```bash
    git clone https://github.com/tianlongc/school-library-crm.git
    cd school-library-crm
-   ```
-
-2. Install backend and frontend dependencies.
-
-   ```bash
    composer install
    npm install
    ```
 
-3. Create the environment file and application key.
+2. Create `.env` and generate the application key.
 
-   On Windows PowerShell:
+   Windows PowerShell:
 
    ```powershell
    Copy-Item .env.example .env
    php artisan key:generate
    ```
 
-   On macOS or Linux:
+   macOS / Linux:
 
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
 
-4. Create a MySQL database named `school_library_crm`, then update the `DB_*` values in `.env` if required.
-
-5. Run the migrations and seed the roles and permissions.
+3. Create a MySQL database named `school_library_crm` (or update `DB_*` in `.env`) and link storage for book covers and CMS uploads.
 
    ```bash
+   php artisan storage:link
    php artisan migrate --seed
    ```
 
-6. Build the frontend assets.
+4. Optional: seed rich demo circulation activity, community discussions, and published CMS blocks for both dashboards.
+
+   ```bash
+   php artisan db:seed --class=RimbunDashboardSeeder
+   ```
+
+   Demo student accounts created by the seeder (password `password`):
+   - `nur.aisyah@rimbun.edu.my` (`RMB0001`, active member with current loans and a pending return request)
+   - `chloe.chong@rimbun.edu.my` (`RMB0006`, suspended member with an overdue loan to test restricted browsing)
+
+5. Build frontend assets (or run `npm run dev` for hot reloading).
 
    ```bash
    npm run build
    ```
 
-Laravel Herd users can open the project at `http://school-library-crm.test`. During frontend development, run `npm run dev` for Vite hot reloading.
-
-Public registration creates Member accounts. Staff and administrator roles should be assigned only through an authorized administrator or a controlled local bootstrap process.
+Laravel Herd serves the app locally at `http://school-library-crm.test`.
 
 ## Quality checks
 
-Run the automated test suite:
-
 ```bash
 php artisan test --compact
-```
-
-Format changed PHP files:
-
-```bash
 vendor/bin/pint --dirty --format agent
-```
-
-Verify the production frontend build:
-
-```bash
 npm run build
+node --test resources/js/Utils/cmsPageDocument.test.js
 ```
 
-## Current MVP boundaries
+## Documentation
 
-The current MVP does not yet include monetary penalty calculation, automated notifications, scheduled overdue processing, or spreadsheet exports. Overdue status is calculated dynamically from loan dates, so a daily task is not required for the current circulation workflow.
-
-Recommended post-MVP additions include configurable loan policies, notification delivery, reporting and spreadsheet export, broader audit history, administrator-managed account disabling, and deployment-specific account provisioning.
+| Document | Purpose |
+| --- | --- |
+| [PRODUCT.md](PRODUCT.md) | Product scope, user roles, operating rules, and brand commitments |
+| [DESIGN.md](DESIGN.md) | Rimbun visual tokens, typography, component standards, and accessibility rules |
+| [docs/spec/README.md](docs/spec/README.md) | Index of UI/UX overhaul audits, design comparisons, and phase specifications |
 
 ## License
 
-This project is available under the [MIT License](https://opensource.org/licenses/MIT).
+This project is open-sourced under the [MIT License](https://opensource.org/licenses/MIT).
