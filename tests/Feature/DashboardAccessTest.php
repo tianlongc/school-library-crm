@@ -1,7 +1,9 @@
 <?php
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Category\Models\Category;
 use App\Domain\Cms\Models\CmsPage;
+use App\Domain\Community\Models\CommunityPost;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
@@ -219,6 +221,42 @@ it('provides every selected homepage book for carousel rendering', function () {
         );
 });
 
+it('provides borrowing eligibility, categories, featured books, and community highlights on the member homepage', function () {
+    $user = User::factory()->create();
+    $member = Member::factory()->for($user)->create();
+    $user->assignRole('member');
+
+    $category = Category::factory()->create(['name' => 'Fiksyen']);
+    $book = Book::factory()->create([
+        'title' => 'Cerita dari Rimba',
+        'category_id' => $category->id,
+    ]);
+
+    Loan::factory()->for($member, 'member')->for($book, 'book')->create([
+        'due_at' => now()->subDay(),
+        'returned_at' => null,
+    ]);
+
+    $post = CommunityPost::factory()->create([
+        'book_id' => $book->id,
+        'body' => 'Great adventure novel for Form 3 readers.',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('member.dashboard'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Member/Dashboard')
+            ->where('borrowingEligibility.eligible', false)
+            ->where('borrowingEligibility.reason', 'overdue')
+            ->where('categories.0.id', $category->id)
+            ->where('categories.0.books_count', 1)
+            ->where('featuredBooks.0.id', $book->id)
+            ->where('communityHighlights.0.id', $post->id)
+            ->where('trendingBooks.0.id', $book->id)
+        );
+});
+
 it('renders the staff dashboard for authorized staff', function (string $role) {
     $staff = User::factory()->create();
     $staff->assignRole($role);
@@ -266,6 +304,66 @@ it('shows exclusive overdue and return request counts on the staff dashboard', f
             ->component('Staff/Dashboard')
             ->where('attention.overdue', 1)
             ->where('attention.return_requested', 2)
+            ->where('overview.overdue', 1)
+            ->where('overview.return_requested', 2)
+            ->has('actionableLoans.overdue', 1)
+            ->has('actionableLoans.return_requested', 2)
+        );
+});
+
+it('provides circulation overview, actionable queues, recent activity, and library overview on the staff dashboard', function () {
+    $staff = User::factory()->create(['name' => 'Desk Librarian']);
+    $staff->assignRole('librarian');
+
+    $activeBook = Book::factory()->create(['title' => 'Sains Tingkatan 4', 'total_copies' => 4]);
+    $overdueBook = Book::factory()->create(['title' => 'Hikayat Hang Tuah', 'total_copies' => 2]);
+
+    $activeMember = Member::factory()->create(['status' => 'active']);
+    Member::factory()->create(['status' => 'suspended']);
+
+    Loan::factory()->for($activeMember, 'member')->for($activeBook, 'book')->create([
+        'issued_by_user_id' => $staff->id,
+        'issued_at' => now()->subHours(2),
+        'due_at' => now()->addHours(2),
+        'return_requested_at' => null,
+        'returned_at' => null,
+    ]);
+
+    Loan::factory()->for($activeMember, 'member')->for($overdueBook, 'book')->create([
+        'issued_by_user_id' => $staff->id,
+        'issued_at' => now()->subDays(10),
+        'due_at' => now()->subDays(2),
+        'return_requested_at' => null,
+        'returned_at' => null,
+    ]);
+
+    Loan::factory()->for($activeMember, 'member')->for($activeBook, 'book')->create([
+        'issued_by_user_id' => $staff->id,
+        'returned_by_user_id' => $staff->id,
+        'issued_at' => now()->subDays(5),
+        'due_at' => now()->addDays(2),
+        'return_requested_at' => now()->subDay(),
+        'returned_at' => now()->subMinutes(15),
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('staff.dashboard'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Dashboard')
+            ->where('overview.active', 1)
+            ->where('overview.due_today', 1)
+            ->where('overview.overdue', 1)
+            ->where('overview.return_requested', 0)
+            ->where('actionableLoans.overdue.0.book.title', 'Hikayat Hang Tuah')
+            ->where('recentActivity.0.type', 'returned')
+            ->where('recentActivity.0.book_title', 'Sains Tingkatan 4')
+            ->where('libraryOverview.total_titles', 2)
+            ->where('libraryOverview.total_copies', 6)
+            ->where('libraryOverview.available_copies', 4)
+            ->where('libraryOverview.total_members', 2)
+            ->where('libraryOverview.active_members', 1)
+            ->where('libraryOverview.restricted_members', 1)
         );
 });
 

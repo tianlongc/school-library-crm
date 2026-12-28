@@ -3,6 +3,7 @@
 namespace App\Domain\Loan\Actions;
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Loan\Models\CirculationSetting;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Loan\Models\LoanRenewal;
 use App\Domain\Member\Models\Member;
@@ -12,8 +13,6 @@ use Illuminate\Validation\ValidationException;
 
 class RenewLoanAction
 {
-    private const RENEWAL_DAYS = 14;
-
     public function execute(Loan $loan, User $renewedBy): Loan
     {
         return DB::transaction(function () use ($loan, $renewedBy): Loan {
@@ -32,10 +31,11 @@ class RenewLoanAction
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $this->ensureRenewable($lockedLoan, $member, $book);
+            $settings = CirculationSetting::current();
+            $this->ensureRenewable($lockedLoan, $member, $book, $settings->max_renewals);
 
             $previousDueAt = $lockedLoan->due_at->copy();
-            $newDueAt = $previousDueAt->copy()->addDays(self::RENEWAL_DAYS)->endOfDay();
+            $newDueAt = $previousDueAt->copy()->addDays($settings->renewal_period_days)->endOfDay();
 
             $lockedLoan->renewals()->create([
                 'renewed_by_user_id' => $renewedBy->id,
@@ -51,7 +51,7 @@ class RenewLoanAction
         });
     }
 
-    private function ensureRenewable(Loan $loan, Member $member, Book $book): void
+    private function ensureRenewable(Loan $loan, Member $member, Book $book, int $maxRenewals): void
     {
         if ($loan->returned_at !== null) {
             throw ValidationException::withMessages([
@@ -96,13 +96,17 @@ class RenewLoanAction
             ]);
         }
 
-        $alreadyRenewed = LoanRenewal::query()
+        $renewalCount = LoanRenewal::query()
             ->where('loan_id', $loan->id)
-            ->exists();
+            ->count();
 
-        if ($alreadyRenewed) {
+        if ($renewalCount >= $maxRenewals) {
             throw ValidationException::withMessages([
-                'loan' => 'This loan has already been renewed.',
+                'loan' => match ($maxRenewals) {
+                    0 => 'Renewals are currently disabled.',
+                    1 => 'This loan has already been renewed.',
+                    default => 'This loan has reached the renewal limit.',
+                },
             ]);
         }
     }

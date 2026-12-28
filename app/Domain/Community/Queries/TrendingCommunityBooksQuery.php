@@ -22,7 +22,8 @@ class TrendingCommunityBooksQuery
         };
 
         return Book::query()
-            ->select(['id', 'title', 'author'])
+            ->select(['id', 'title', 'author', 'category_id'])
+            ->with(['media', 'category:id,name'])
             ->whereHas('communityPosts', $recentPublishedPosts)
             ->withCount([
                 'communityPosts as discussions_count' => $recentPublishedPosts,

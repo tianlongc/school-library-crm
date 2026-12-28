@@ -1,6 +1,6 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, Flex, Form, Input } from 'antd';
+import { Button, Form, Input } from 'antd';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -16,14 +16,33 @@ export default function Register() {
         });
     };
 
+    const footer = (
+        <p className="rimbun-auth-footer-prompt">
+            Already have an account?{' '}
+            <Link
+                href={route('login')}
+                prefetch
+                className="rimbun-auth-link"
+            >
+                Sign in
+            </Link>
+        </p>
+    );
+
     return (
         <GuestLayout
             title="Create a member account"
-            description="Public registration creates a library member account. Staff access is assigned separately by an administrator."
+            description="Public registration creates a Rimbun member account. Staff roles are assigned separately by an administrator."
+            footer={footer}
         >
-            <Head title="Register" />
+            <Head title="Create account" />
 
-            <Form layout="vertical" onFinish={submit} requiredMark={false}>
+            <Form
+                layout="vertical"
+                size="large"
+                onFinish={submit}
+                requiredMark={false}
+            >
                 <Form.Item
                     htmlFor="name"
                     label="Name"
@@ -36,7 +55,9 @@ export default function Register() {
                         autoComplete="name"
                         autoFocus
                         value={data.name}
-                        onChange={(event) => setData('name', event.target.value)}
+                        onChange={(event) =>
+                            setData('name', event.target.value)
+                        }
                     />
                 </Form.Item>
 
@@ -52,8 +73,11 @@ export default function Register() {
                         type="email"
                         autoComplete="username"
                         spellCheck={false}
+                        placeholder="you@school.edu.my"
                         value={data.email}
-                        onChange={(event) => setData('email', event.target.value)}
+                        onChange={(event) =>
+                            setData('email', event.target.value)
+                        }
                     />
                 </Form.Item>
 
@@ -93,14 +117,15 @@ export default function Register() {
                     />
                 </Form.Item>
 
-                <Flex align="center" justify="space-between" gap={16} wrap>
-                    <Link href={route('login')} prefetch>
-                        Already registered?
-                    </Link>
-                    <Button htmlType="submit" loading={processing} type="primary">
-                        Create account
-                    </Button>
-                </Flex>
+                <Button
+                    block
+                    size="large"
+                    htmlType="submit"
+                    loading={processing}
+                    type="primary"
+                >
+                    Create account
+                </Button>
             </Form>
         </GuestLayout>
     );

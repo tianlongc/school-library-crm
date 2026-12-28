@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { jsonRequest } from './jsonRequest';
 import { getCmsSaveStatus } from './cmsSaveStatus';
 
-export function useCmsContentAutosave({ content, delay = 900, enabled = true }) {
+export function useCmsContentAutosave({ content, initialVersion, delay = 900, enabled = true, paused = false }) {
     const contentRef = useRef(content);
     const lastSavedRef = useRef(JSON.stringify(content));
     const lastQueuedRef = useRef(lastSavedRef.current);
@@ -14,6 +14,13 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
     });
     const timeoutRef = useRef(null);
     const saveQueueRef = useRef(Promise.resolve());
+    const versionRef = useRef(initialVersion);
+    const conflictRef = useRef(false);
+    const [conflicted, setConflicted] = useState(false);
+    const markConflict = useCallback(() => {
+        conflictRef.current = true;
+        setConflicted(true);
+    }, []);
 
     contentRef.current = content;
     const status = getCmsSaveStatus({
@@ -22,6 +29,12 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
     });
 
     const saveNow = useCallback(() => {
+        if (conflictRef.current) {
+            return Promise.reject(
+                new Error('The page changed elsewhere. Reload before saving.'),
+            );
+        }
+
         if (!enabled) {
             return Promise.resolve(null);
         }
@@ -45,14 +58,23 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
         }));
         saveQueueRef.current = saveQueueRef.current
             .catch(() => undefined)
-            .then(() =>
-                jsonRequest({
+            .then(() => {
+                if (conflictRef.current) {
+                    throw new Error('Reload the page before saving again.');
+                }
+
+                return jsonRequest({
                     url: route('admin.cms.content.update'),
                     method: 'POST',
-                    data: { content: JSON.parse(serializedContent) },
-                }),
-            )
+                    data: {
+                        content: JSON.parse(serializedContent),
+                        expected_version: versionRef.current,
+                    },
+                });
+            })
             .then((payload) => {
+                versionRef.current = payload.page.version;
+
                 lastSavedRef.current = serializedContent;
                 setProgress((current) => ({
                     saved: serializedContent,
@@ -66,6 +88,9 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
                 return payload;
             })
             .catch((error) => {
+                if (error.status === 409) {
+                    markConflict();
+                }
                 if (lastQueuedRef.current === serializedContent) {
                     lastQueuedRef.current = lastSavedRef.current;
                 }
@@ -81,13 +106,15 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
             });
 
         return saveQueueRef.current;
-    }, [enabled]);
+    }, [enabled, markConflict]);
 
     useEffect(() => {
         const serializedContent = JSON.stringify(content);
 
         if (
             !enabled ||
+            paused ||
+            conflicted ||
             serializedContent === lastSavedRef.current ||
             serializedContent === lastQueuedRef.current
         ) {
@@ -104,7 +131,24 @@ export function useCmsContentAutosave({ content, delay = 900, enabled = true }) 
                 timeoutRef.current = null;
             }
         };
-    }, [content, delay, enabled, progress.saved, saveNow]);
+    }, [content, delay, enabled, paused, conflicted, progress.saved, saveNow]);
 
-    return { saveNow, status };
+    return {
+        saveNow,
+        status,
+        conflicted,
+        markConflict,
+        getVersion: () => versionRef.current,
+        acceptVersion: (version) => {
+            versionRef.current = version;
+        },
+        acceptContent: (nextContent, version) => {
+            const serialized = JSON.stringify(nextContent);
+            versionRef.current = version;
+            contentRef.current = nextContent;
+            lastSavedRef.current = serialized;
+            lastQueuedRef.current = serialized;
+            setProgress({ saved: serialized, saving: null, error: false });
+        },
+    };
 }

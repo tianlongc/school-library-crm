@@ -1,11 +1,16 @@
 import '../css/app.css';
+import '../css/rimbun.css';
+import '../css/rimbun-auth.css';
+import '../css/rimbun-workspace.css';
+import '../css/rimbun-member.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { App as AntdApp, ConfigProvider, theme } from 'antd';
+import { BRAND_NAME } from './Utils/brand';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || BRAND_NAME;
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -23,14 +28,15 @@ createInertiaApp({
                     algorithm: theme.defaultAlgorithm,
                     cssVar: true,
                     token: {
-                        colorPrimary: '#0f766e',
-                        colorSuccess: '#52c41a',
-                        colorWarning: '#faad14',
-                        colorError: '#ff4d4f',
-                        colorInfo: '#1677ff',
+                        colorPrimary: '#1d3b58',
+                        colorSuccess: '#1e5631',
+                        colorWarning: '#b7742d',
+                        colorError: '#c0392b',
+                        colorInfo: '#1d3b58',
+                        colorText: '#232323',
+                        colorBgLayout: '#f6f2e9',
                         borderRadius: 6,
                         fontSize: 14,
-                        colorText: '#14242e',
                         fontFamily: 'Figtree, system-ui, sans-serif',
                     },
                     components: {
@@ -38,22 +44,22 @@ createInertiaApp({
                             headerFontSize: 14,
                         },
                         Layout: {
-                            bodyBg: '#f5f5f5',
-                            headerBg: '#ffffff',
-                            siderBg: '#14242e',
+                            bodyBg: '#f6f2e9',
+                            headerBg: '#f6f2e9',
+                            siderBg: '#1e5631',
                         },
                         Menu: {
-                            darkItemBg: '#14242e',
-                            darkSubMenuItemBg: '#14242e',
-                            darkItemSelectedBg: '#0f766e',
-                            darkItemHoverBg: '#213741',
+                            darkItemBg: '#1e5631',
+                            darkSubMenuItemBg: '#1e5631',
+                            darkItemSelectedBg: '#1d3b58',
+                            darkItemHoverBg: '#276a3e',
                             itemBorderRadius: 6,
                             itemHeight: 40,
                         },
                         Table: {
                             cellPaddingBlockMD: 12,
                             cellPaddingInlineMD: 16,
-                            headerBg: '#fafafa',
+                            headerBg: '#faf6ed',
                         },
                     },
                 }}
@@ -65,6 +71,6 @@ createInertiaApp({
         );
     },
     progress: {
-        color: '#0f766e',
+        color: '#1e5631',
     },
 });

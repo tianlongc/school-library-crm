@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\CirculationSettingsController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\Member\CommunityPostController;
 use App\Http\Controllers\Member\MemberBookController;
 use App\Http\Controllers\Member\MemberDashboardController;
@@ -12,19 +14,11 @@ use App\Http\Controllers\Staff\LoanController;
 use App\Http\Controllers\Staff\MemberController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\StaffDashboardController;
-use Illuminate\Foundation\Application;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
+Route::get('/', WelcomeController::class);
 
 Route::get('/dashboard', function (Request $request) {
     if ($request->user()->can('workspace.access')) {
@@ -62,6 +56,8 @@ Route::middleware('auth')
         Route::post('/loans/{loan}/return-request', [LoanController::class, 'requestReturn'])
             ->name('loans.request-return');
 
+        Route::post('/community/posts/{post}/report', [CommunityReportController::class, 'store'])->middleware(['can:community.posts.comment', 'throttle:5,1'])->name('community.posts.report');
+
         Route::controller(CommunityPostController::class)
             ->prefix('community')
             ->name('community.')
@@ -92,6 +88,16 @@ Route::middleware(['auth', 'can:admin.dashboard.view'])
                 Route::post('/{user}/role', 'updateRole')->name('users.role.update');
             });
 
+        Route::controller(CirculationSettingsController::class)
+            ->middleware('can:circulation.settings.update')
+            ->prefix('circulation')
+            ->name('circulation.')
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'update')->name('update');
+                Route::get('/history', 'history')->name('history');
+            });
+
         Route::controller(CmsController::class)
             ->prefix('cms')
             ->name('cms.')
@@ -100,7 +106,9 @@ Route::middleware(['auth', 'can:admin.dashboard.view'])
                 Route::get('/preview', 'preview')->middleware('can:cms.view')->name('preview');
                 Route::post('/content', 'updateContent')->middleware('can:cms.update')->name('content.update');
                 Route::post('/media', 'storeMedia')->middleware('can:cms.update')->name('media.store');
-                Route::post('/publish', 'publish')->middleware('can:cms.update')->name('publish');
+                Route::get('/revisions', 'revisions')->middleware('can:cms.view')->name('revisions.index');
+                Route::post('/revisions/{revision}/restore', 'restore')->middleware('can:cms.update')->name('revisions.restore');
+                Route::post('/publish', 'publish')->middleware('can:cms.publish')->name('publish');
             });
     });
 
@@ -112,6 +120,12 @@ Route::middleware(['auth', 'can:workspace.access'])
     ->name('staff.')
     ->group(function (): void {
         Route::get('/', StaffDashboardController::class)->name('dashboard');
+
+        Route::controller(CommunityReportController::class)
+            ->middleware('can:community.posts.moderate')->group(function (): void {
+                Route::get('/community/reports', 'index')->name('community.reports.index');
+                Route::post('/community/reports/{report}/resolve', 'resolve')->name('community.reports.resolve');
+            });
 
         Route::controller(BookController::class)
             ->prefix('books')
@@ -180,5 +194,9 @@ Route::middleware(['auth', 'can:workspace.access'])
                 Route::get('/overdue/export', 'overdueExport')
                     ->middleware('can:reports.export')
                     ->name('overdue.export');
+
+                Route::post('/overdue/{loan}/reminder', 'queueOverdueReminder')
+                    ->middleware('can:loans.send-reminders')
+                    ->name('overdue.reminder');
             });
     });

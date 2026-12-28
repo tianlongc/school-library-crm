@@ -8,6 +8,7 @@ use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
 use App\Shared\Queries\TableQuery;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
@@ -23,31 +24,15 @@ class LoanQuery extends TableQuery
         string $direction = 'desc',
     ): LengthAwarePaginator {
         $status = is_string($status) ? LoanStatus::tryFrom($status) : $status;
-        $query = Loan::query()
-            ->with([
+        $query = $this->applySearch(
+            Loan::query()->with([
                 'member.user',
                 'book',
                 'issuedBy',
                 'returnedBy',
-            ])
-            ->when($search !== '', function (Builder $query) use ($search) {
-                $query->where(function (Builder $query) use ($search) {
-                    $query
-                        ->whereHas('member', function (Builder $query) use ($search) {
-                            $query->where('member_number', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('member.user', function (Builder $query) use ($search) {
-                            $query->where('name', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('book', function (Builder $query) use ($search) {
-                            $query->where(function (Builder $query) use ($search) {
-                                $query
-                                    ->where('title', 'like', "%{$search}%")
-                                    ->orWhere('isbn', 'like', "%{$search}%");
-                            });
-                        });
-                });
-            })
+            ]),
+            $search,
+        )
             ->when(
                 $status === LoanStatus::Active,
                 fn (Builder $query) => $query
@@ -57,10 +42,7 @@ class LoanQuery extends TableQuery
             )
             ->when(
                 $status === LoanStatus::Overdue,
-                fn (Builder $query) => $query
-                    ->whereNull('returned_at')
-                    ->whereNull('return_requested_at')
-                    ->where('due_at', '<', now())
+                fn (Builder $query): Builder => $this->applyOverdueConstraints($query),
             )
             ->when(
                 $status === LoanStatus::Returned,
@@ -81,6 +63,55 @@ class LoanQuery extends TableQuery
             sort: $sort,
             direction: $direction,
         );
+    }
+
+    /**
+     * Return live workflow queue counts matching the current search term.
+     *
+     * @return array{all: int, return_requested: int, overdue: int, active: int, returned: int}
+     */
+    public function getStatusCounts(string $search = ''): array
+    {
+        $now = now()->toDateTimeString();
+
+        $row = $this->applySearch(Loan::query(), $search)
+            ->toBase()
+            ->selectRaw('COUNT(*) as all_count')
+            ->selectRaw('SUM(CASE WHEN returned_at IS NULL AND return_requested_at IS NOT NULL THEN 1 ELSE 0 END) as return_requested_count')
+            ->selectRaw('SUM(CASE WHEN returned_at IS NULL AND return_requested_at IS NULL AND due_at < ? THEN 1 ELSE 0 END) as overdue_count', [$now])
+            ->selectRaw('SUM(CASE WHEN returned_at IS NULL AND return_requested_at IS NULL AND due_at >= ? THEN 1 ELSE 0 END) as active_count', [$now])
+            ->selectRaw('SUM(CASE WHEN returned_at IS NOT NULL THEN 1 ELSE 0 END) as returned_count')
+            ->first();
+
+        return [
+            'all' => (int) ($row->all_count ?? 0),
+            'return_requested' => (int) ($row->return_requested_count ?? 0),
+            'overdue' => (int) ($row->overdue_count ?? 0),
+            'active' => (int) ($row->active_count ?? 0),
+            'returned' => (int) ($row->returned_count ?? 0),
+        ];
+    }
+
+    private function applySearch(Builder $query, string $search): Builder
+    {
+        return $query->when($search !== '', function (Builder $query) use ($search) {
+            $query->where(function (Builder $query) use ($search) {
+                $query
+                    ->whereHas('member', function (Builder $query) use ($search) {
+                        $query->where('member_number', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('member.user', function (Builder $query) use ($search) {
+                        $query->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('book', function (Builder $query) use ($search) {
+                        $query->where(function (Builder $query) use ($search) {
+                            $query
+                                ->where('title', 'like', "%{$search}%")
+                                ->orWhere('isbn', 'like', "%{$search}%");
+                        });
+                    });
+            });
+        });
     }
 
     #[Override]
@@ -121,5 +152,29 @@ class LoanQuery extends TableQuery
     protected function tieBreaker(): string
     {
         return 'loans.id';
+    }
+
+    public function overdue(?CarbonInterface $dueAtOrAfter = null): Builder
+    {
+        return $this->applyOverdueConstraints(
+            query: Loan::query(),
+            dueAtOrAfter: $dueAtOrAfter,
+        );
+    }
+
+    private function applyOverdueConstraints(Builder $query, ?CarbonInterface $dueAtOrAfter = null): Builder
+    {
+        return $query
+            ->whereNull('returned_at')
+            ->whereNull('return_requested_at')
+            ->where('due_at', '<', now())
+            ->when(
+                $dueAtOrAfter !== null,
+                fn (Builder $query): Builder => $query->where(
+                    'due_at',
+                    '>=',
+                    $dueAtOrAfter,
+                ),
+            );
     }
 }

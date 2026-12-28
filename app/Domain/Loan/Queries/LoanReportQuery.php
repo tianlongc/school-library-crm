@@ -3,7 +3,6 @@
 namespace App\Domain\Loan\Queries;
 
 use App\Domain\Book\Models\Book;
-use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
 use App\Shared\Queries\TableQuery;
@@ -14,9 +13,11 @@ use Override;
 
 class LoanReportQuery extends TableQuery
 {
+    public function __construct(private LoanQuery $loanQuery) {}
+
     public function overdue(string $search = '', ?CarbonInterface $from = null, ?CarbonInterface $to = null): Builder
     {
-        return Loan::query()
+        return $this->loanQuery->overdue()
             ->select([
                 'loans.id',
                 'loans.member_id',
@@ -25,15 +26,13 @@ class LoanReportQuery extends TableQuery
                 'loans.due_at',
                 'loans.return_requested_at',
                 'loans.returned_at',
+                'loans.overdue_reminder_queued_at',
             ])
             ->with([
                 'member:id,user_id,member_number',
                 'member.user:id,name',
                 'book:id,title,isbn',
             ])
-            ->whereNull('loans.returned_at')
-            ->whereNull('loans.return_requested_at')
-            ->where('loans.due_at', '<', now())
             ->when(
                 $from !== null,
                 fn (Builder $query): Builder => $query->where(

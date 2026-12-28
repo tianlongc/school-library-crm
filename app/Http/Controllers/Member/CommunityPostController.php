@@ -73,6 +73,8 @@ class CommunityPostController extends Controller
                         'id' => $book->id,
                         'title' => $book->title,
                         'author' => $book->author,
+                        'cover_url' => $book->getFirstMediaUrl('cover') ?: null,
+                        'category_name' => $book->category?->name,
                         'discussionsCount' => (int) $book->discussions_count,
                     ],
                 ),

@@ -1,28 +1,28 @@
-import { Card } from 'antd';
-
 const guidelines = [
-    'Be respectful to other readers.',
-    'Keep posts relevant to books and the library',
-    'Do not spam the community.',
-    'Avoid sharing personal information.',
+    'Keep conversations focused on books, reading lists, and the school library.',
+    'Be thoughtful and respectful to classmates, especially when sharing spoilers.',
+    'Attach the book from the catalogue when recommending or reviewing a title.',
+    'Do not share personal contact details or post spam.',
 ];
 
 export default function CommunityGuidelinesCard() {
     return (
-        <Card
-            className="min-w-0 rounded-2xl shadow-sm"
-            size="small"
-            title={(
-                <h2 id="community-guidelines-title" className="m-0 text-base font-semibold text-[var(--library-ink)]">
-                    Community guidelines
-                </h2>
-            )}
+        <section
+            aria-labelledby="community-guidelines-title"
+            className="rm-sidebar-panel"
         >
-            <ul className="-my-1 list-disc space-y-2 pl-5 text-sm leading-5 text-slate-600">
+            <h2
+                id="community-guidelines-title"
+                className="rm-sidebar-panel-title"
+            >
+                Reading room guidelines
+            </h2>
+
+            <ul className="rm-guidelines-list">
                 {guidelines.map((guideline) => (
                     <li key={guideline}>{guideline}</li>
                 ))}
             </ul>
-        </Card>
+        </section>
     );
 }

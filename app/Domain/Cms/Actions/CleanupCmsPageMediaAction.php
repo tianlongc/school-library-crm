@@ -14,6 +14,12 @@ class CleanupCmsPageMediaAction
             ...CmsPageDocument::mediaUuids($cmsPage->published_content ?? []),
         ])->unique();
 
+        foreach ($cmsPage->revisions()->cursor() as $revision) {
+            $referencedUuids = $referencedUuids
+                ->merge(CmsPageDocument::mediaUuids($revision->content))
+                ->unique();
+        }
+
         $cmsPage->getMedia('builder_images')
             ->reject(fn ($media): bool => $referencedUuids->contains($media->uuid))
             ->each->delete();

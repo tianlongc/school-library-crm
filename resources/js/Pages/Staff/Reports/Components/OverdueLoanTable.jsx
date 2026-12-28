@@ -1,20 +1,28 @@
 import ServerDataTable from "@/Components/Tables/ServerDataTable";
 import { getSortOrder } from "@/Components/Tables/tableQuery";
-import { Typography } from "antd";
+import { Button, Typography } from "antd";
 import { useMemo } from "react";
 
 const dateFormatter = new Intl.DateTimeFormat('en-MY', {
     dateStyle: 'medium',
 });
 
+const reminderDateFormatter = new Intl.DateTimeFormat('en-MY', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+});
+
 const formatDate = (value) => value ? dateFormatter.format(new Date(value)) : '-';
 
 export default function OverdueLoanTable({
+    canSendReminders = false,
     filters,
     loading,
     loans,
     meta,
+    sendingLoanId = null,
     onPageChange,
+    onSendReminder,
     onTableChange,
 }) {
     const columns = useMemo(
@@ -88,8 +96,48 @@ export default function OverdueLoanTable({
                     </Typography.Text>
                 ),
             },
+            {
+                title: 'First reminder queued',
+                dataIndex: 'overdue_reminder_queued_at',
+                key: 'overdue_reminder_queued_at',
+                width: 210,
+                render: (queuedAt) =>
+                    queuedAt
+                        ? reminderDateFormatter.format(new Date(queuedAt))
+                        : 'Not queued',
+            },
+            ...(canSendReminders
+                ? [
+                    {
+                        title: 'Actions',
+                        key: 'actions',
+                        width: 180,
+                        render: (_, loan) => (
+                            <Button
+                                aria-label={
+                                    'Send overdue reminder to ' +
+                                    loan.member.name +
+                                    ' for ' +
+                                    loan.book.title
+                                }
+                                disabled={loading || sendingLoanId !== null}
+                                loading={sendingLoanId === loan.id}
+                                onClick={() => onSendReminder(loan)}
+                            >
+                                Send reminder
+                            </Button>
+                        ),
+                    },
+                ]
+            : []),
         ],
-        [filters],
+        [
+            filters,
+            canSendReminders,
+            loading,
+            sendingLoanId,
+            onSendReminder,
+        ],
     );
 
     const isFiltered = Boolean(
@@ -109,7 +157,7 @@ export default function OverdueLoanTable({
             meta={meta}
             pluralName="loans"
             singularName="loan"
-            scrollX={980}
+            scrollX={canSendReminders ? 1360 : 1180}
             onPageChange={onPageChange}
             onTableChange={onTableChange}
         />

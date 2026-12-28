@@ -1,5 +1,5 @@
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Button, Form, Input } from 'antd';
 
 export default function ResetPassword({ token, email }) {
@@ -16,14 +16,33 @@ export default function ResetPassword({ token, email }) {
         });
     };
 
+    const footer = (
+        <p className="rimbun-auth-footer-prompt">
+            Ready to sign in?{' '}
+            <Link
+                href={route('login')}
+                prefetch
+                className="rimbun-auth-link"
+            >
+                Back to sign in
+            </Link>
+        </p>
+    );
+
     return (
         <GuestLayout
             title="Choose a new password"
-            description="Use a strong password that you do not reuse elsewhere."
+            description="Set a strong password for your Rimbun account that you do not reuse elsewhere."
+            footer={footer}
         >
-            <Head title="Reset Password" />
+            <Head title="Reset password" />
 
-            <Form layout="vertical" onFinish={submit} requiredMark={false}>
+            <Form
+                layout="vertical"
+                size="large"
+                onFinish={submit}
+                requiredMark={false}
+            >
                 <Form.Item
                     htmlFor="email"
                     label="Email"
@@ -37,7 +56,9 @@ export default function ResetPassword({ token, email }) {
                         autoComplete="username"
                         spellCheck={false}
                         value={data.email}
-                        onChange={(event) => setData('email', event.target.value)}
+                        onChange={(event) =>
+                            setData('email', event.target.value)
+                        }
                     />
                 </Form.Item>
 
@@ -78,7 +99,13 @@ export default function ResetPassword({ token, email }) {
                     />
                 </Form.Item>
 
-                <Button block htmlType="submit" loading={processing} type="primary">
+                <Button
+                    block
+                    size="large"
+                    htmlType="submit"
+                    loading={processing}
+                    type="primary"
+                >
                     Reset password
                 </Button>
             </Form>

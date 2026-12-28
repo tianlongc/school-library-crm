@@ -17,6 +17,10 @@ function cmsPageDocument(array $blocks = []): array
     ];
 }
 
+function currentCmsVersionForControllerTest(): int
+{
+    return (int) (CmsPage::query()->where('key', 'student_portal_homepage')->firstOrFail()->getAttribute('version') ?? 0);
+}
 function createCmsPageForControllerTest(array $attributes = []): CmsPage
 {
     $page = CmsPage::query()->where('key', 'student_portal_homepage')->firstOrFail();
@@ -197,6 +201,7 @@ it('rejects page builder media that belongs to another cms page', function () {
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => cmsPageDocument([
                 [
                     'id' => 'foreign-image',
@@ -245,7 +250,7 @@ it('resolves page builder media urls for draft preview', function () {
         );
 });
 
-it('keeps published builder media until a draft without it is published', function () {
+it('keeps archived builder media after publishing a draft without it', function () {
     Storage::fake('public');
 
     $admin = User::factory()->create();
@@ -274,6 +279,7 @@ it('keeps published builder media until a draft without it is published', functi
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => cmsPageDocument(),
         ])
         ->assertSuccessful();
@@ -282,12 +288,12 @@ it('keeps published builder media until a draft without it is published', functi
     Storage::disk('public')->assertExists($media->getPathRelativeToRoot());
 
     $this->actingAs($admin)
-        ->postJson(route('admin.cms.publish'))
+        ->postJson(route('admin.cms.publish'), ['expected_version' => currentCmsVersionForControllerTest()])
         ->assertSuccessful();
 
-    expect($page->refresh()->getMedia('builder_images')->contains('uuid', $media->uuid))->toBeFalse();
-    Storage::disk('public')->assertMissing($media->getPathRelativeToRoot());
-});
+    expect($page->refresh()->getMedia('builder_images')->contains('uuid', $media->uuid))->toBeTrue();
+    Storage::disk('public')->assertExists($media->getPathRelativeToRoot());
+})->group('governance-proposal');
 
 it('autosaves a private draft without changing published content', function () {
     $admin = User::factory()->create();
@@ -320,6 +326,7 @@ it('autosaves a private draft without changing published content', function () {
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => $draftContent,
         ])
         ->assertSuccessful()
@@ -340,6 +347,7 @@ it('sanitizes formatted body html for rich text capable blocks', function (strin
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => cmsPageDocument([[
                 'id' => 'formatted-body',
                 'type' => $type,
@@ -373,6 +381,7 @@ it('enforces the 500 character limit on formatted body text', function (string $
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => cmsPageDocument([[
                 'id' => 'long-formatted-body',
                 'type' => $type,
@@ -399,6 +408,7 @@ it('allows formatted body text to be shortened after reaching the 500 character 
     $saveBody = function (string $body) use ($admin, $type) {
         return $this->actingAs($admin)
             ->postJson(route('admin.cms.content.update'), [
+                'expected_version' => currentCmsVersionForControllerTest(),
                 'content' => cmsPageDocument([[
                     'id' => 'shortenable-body',
                     'type' => $type,
@@ -430,6 +440,7 @@ it('rejects unknown page builder blocks and data fields', function (array $block
 
     $this->actingAs($admin)
         ->postJson(route('admin.cms.content.update'), [
+            'expected_version' => currentCmsVersionForControllerTest(),
             'content' => cmsPageDocument([$block]),
         ])
         ->assertUnprocessable();
@@ -502,7 +513,7 @@ it('publishes an immutable snapshot of the current draft', function () {
     ]);
 
     $this->actingAs($admin)
-        ->postJson(route('admin.cms.publish'))
+        ->postJson(route('admin.cms.publish'), ['expected_version' => currentCmsVersionForControllerTest()])
         ->assertSuccessful()
         ->assertJsonPath('page.published_content.blocks.0.id', 'ready-to-publish');
 

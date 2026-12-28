@@ -4,7 +4,7 @@ import { Head, router } from '@inertiajs/react';
 import { App as AntdApp } from 'antd';
 import LoanForm from './Components/LoanForm';
 
-export default function Create() {
+export default function Create({ defaultDueDate }) {
     const { message } = AntdApp.useApp();
 
     return (
@@ -22,6 +22,7 @@ export default function Create() {
 
             <div className="max-w-3xl">
                 <LoanForm
+                    defaultDueDate={defaultDueDate}
                     onSuccess={(payload) => {
                         message.success(payload.message);
                         router.get(route('staff.loans.index'));

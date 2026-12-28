@@ -1,23 +1,28 @@
-import ServerDataTable from '@/Components/Tables/ServerDataTable';
 import MobileRecord from '@/Components/Tables/MobileRecord';
+import ServerDataTable from '@/Components/Tables/ServerDataTable';
 import { getSortOrder } from '@/Components/Tables/tableQuery';
 import CheckOutlined from '@ant-design/icons/CheckOutlined';
 import RedoOutlined from '@ant-design/icons/RedoOutlined';
-import { Button, Space, Tag, Tooltip, Typography } from 'antd';
+import { Button, Space, Tooltip, Typography } from 'antd';
 import { useMemo } from 'react';
 
-const statusColors = {
-    active: 'processing',
-    overdue: 'error',
-    return_requested: 'warning',
-    returned: 'default',
-};
-
-const statusLabels = {
-    active: 'Active',
-    overdue: 'Overdue',
-    return_requested: 'Return requested',
-    returned: 'Returned',
+const statusMeta = {
+    active: {
+        label: 'Active',
+        className: 'is-active',
+    },
+    overdue: {
+        label: 'Overdue',
+        className: 'is-overdue',
+    },
+    return_requested: {
+        label: 'Return requested',
+        className: 'is-return-requested',
+    },
+    returned: {
+        label: 'Returned',
+        className: 'is-returned',
+    },
 };
 
 const dateFormatter = new Intl.DateTimeFormat('en-MY', {
@@ -35,31 +40,69 @@ const formatDate = (value) =>
 const formatDateTime = (value) =>
     value ? dateTimeFormatter.format(new Date(value)) : '—';
 
-function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn }) {
+function getOverdueDays(dueAt) {
+    if (!dueAt) {
+        return null;
+    }
+
+    const diffMs = Date.now() - new Date(dueAt).getTime();
+
+    if (Number.isNaN(diffMs) || diffMs <= 0) {
+        return null;
+    }
+
+    return Math.max(1, Math.floor(diffMs / 86_400_000));
+}
+
+function LoanStatusPill({ status }) {
+    const details = statusMeta[status] ?? {
+        label: 'Unknown',
+        className: 'is-returned',
+    };
+
+    return (
+        <span className={`ws-status-pill ${details.className}`}>
+            <span className="ws-status-dot" aria-hidden="true" />
+            <span>{details.label}</span>
+        </span>
+    );
+}
+
+function LoanAction({
+    canRenew,
+    canReturn,
+    loan,
+    onRenew,
+    onReturn,
+    maxRenewals,
+    renewalDays,
+}) {
     if (loan.returned_at) {
-        return <Typography.Text type="secondary">Complete</Typography.Text>;
+        return <span className="ws-cell-muted">Completed</span>;
     }
 
     const isReturnRequested = loan.status === 'return_requested';
     const isRenewable =
         canRenew &&
         loan.status === 'active' &&
-        (loan.renewal_count ?? 0) === 0;
+        (loan.renewal_count ?? 0) < maxRenewals;
 
     if (!isRenewable && !canReturn) {
-        return <Typography.Text type="secondary">—</Typography.Text>;
+        return <span className="ws-cell-muted">—</span>;
     }
 
     return (
-        <Space size={4} wrap>
+        <Space size={6} wrap className="ws-row-actions">
             {isRenewable ? (
-                <Tooltip title="Extend the current due date by 14 days">
+                <Tooltip
+                    title={`Extend the current due date by ${renewalDays} days`}
+                >
                     <Button
                         aria-label={`Renew ${loan.book.title} for ${loan.member.name}`}
-                        icon={<RedoOutlined />}
+                        className="ws-action-secondary"
+                        icon={<RedoOutlined aria-hidden="true" />}
                         onClick={() => onRenew(loan)}
                         size="small"
-                        type="link"
                     >
                         Renew
                     </Button>
@@ -80,10 +123,15 @@ function LoanAction({ canRenew, canReturn, loan, onRenew, onReturn }) {
                                 ? `Confirm receipt of ${loan.book.title} from ${loan.member.name}`
                                 : `Return ${loan.book.title} from ${loan.member.name}`
                         }
-                        icon={<CheckOutlined />}
+                        className={
+                            isReturnRequested
+                                ? 'ws-action-confirm'
+                                : 'ws-action-secondary'
+                        }
+                        icon={<CheckOutlined aria-hidden="true" />}
                         onClick={() => onReturn(loan)}
                         size="small"
-                        type={isReturnRequested ? 'primary' : 'link'}
+                        type={isReturnRequested ? 'primary' : 'default'}
                     >
                         {isReturnRequested ? 'Confirm received' : 'Return'}
                     </Button>
@@ -105,148 +153,160 @@ export default function LoanTable({
     onReturn,
     onTableChange,
 }) {
-    const columns = useMemo(() => [
-        {
-            title: 'Member',
-            key: 'member_name',
-            sorter: true,
-            sortOrder: getSortOrder(filters, 'member_name'),
-            width: 230,
-            render: (_, loan) => (
-                <div className="min-w-0 py-1">
-                    <Typography.Text strong>
-                        {loan.member.name}
-                    </Typography.Text>
-                    <Typography.Text
-                        className="table-secondary-line"
-                        type="secondary"
-                    >
-                        {loan.member.member_number}
-                    </Typography.Text>
-                </div>
-            ),
-        },
-        {
-            title: 'Book',
-            key: 'book_title',
-            sorter: true,
-            sortOrder: getSortOrder(filters, 'book_title'),
-            width: 280,
-            render: (_, loan) => (
-                <div className="min-w-0 py-1">
-                    <Typography.Text strong>
-                        {loan.book.title}
-                    </Typography.Text>
-                    <Typography.Text
-                        className="table-secondary-line"
-                        type="secondary"
-                    >
-                        ISBN {loan.book.isbn}
-                    </Typography.Text>
-                </div>
-            ),
-        },
-        {
-            title: 'Issued',
-            dataIndex: 'issued_at',
-            key: 'issued_at',
-            align: 'center',
-            sorter: true,
-            sortOrder: getSortOrder(filters, 'issued_at'),
-            width: 175,
-            render: (issuedAt, loan) => (
-                <div>
-                    <Typography.Text>
-                        {formatDateTime(issuedAt)}
-                    </Typography.Text>
-                    <Typography.Text
-                        className="table-secondary-line"
-                        type="secondary"
-                    >
-                        by {loan.issued_by ?? 'Unknown staff'}
-                    </Typography.Text>
-                </div>
-            ),
-        },
-        {
-            title: 'Due / status',
-            key: 'due_at',
-            align: 'center',
-            sorter: true,
-            sortOrder: getSortOrder(filters, 'due_at'),
-            width: 175,
-            render: (_, loan) => (
-                <Space orientation="vertical" size={4}>
-                    <Typography.Text
-                        strong={loan.is_overdue}
-                        type={loan.is_overdue ? 'danger' : undefined}
-                    >
-                        {formatDate(loan.due_at)}
-                    </Typography.Text>
-                    <Space size={[0, 4]} wrap>
-                        <Tag color={statusColors[loan.status]}>
-                            {statusLabels[loan.status] ?? 'Unknown'}
-                        </Tag>
-                        {loan.renewal_count > 0 ? (
-                            <Tag color="blue">Renewed once</Tag>
-                        ) : null}
-                    </Space>
-                </Space>
-            ),
-        },
-        {
-            title: 'Return activity',
-            key: 'returned_at',
-            sorter: true,
-            align: 'center',
-            sortOrder: getSortOrder(filters, 'returned_at'),
-            width: 175,
-            render: (_, loan) =>
-                loan.returned_at ? (
-                    <div>
-                        <Typography.Text>
-                            {formatDateTime(loan.returned_at)}
-                        </Typography.Text>
-                        <Typography.Text
-                            className="table-secondary-line"
-                            type="secondary"
-                        >
-                            by {loan.returned_by ?? 'Unknown staff'}
-                        </Typography.Text>
+    const { max_renewals: maxRenewals, renewal_period_days: renewalDays } =
+        meta.circulation_settings;
+
+    const columns = useMemo(
+        () => [
+            {
+                title: 'Member',
+                key: 'member_name',
+                sorter: true,
+                sortOrder: getSortOrder(filters, 'member_name'),
+                width: 210,
+                render: (_, loan) => (
+                    <div className="ws-cell-stack">
+                        <span className="ws-cell-primary">
+                            {loan.member.name}
+                        </span>
+                        <span className="ws-cell-mono">
+                            {loan.member.member_number}
+                        </span>
                     </div>
-                ) : loan.return_requested_at ? (
-                    <div>
-                        <Typography.Text>
-                            {formatDateTime(loan.return_requested_at)}
-                        </Typography.Text>
-                        <Typography.Text
-                            className="table-secondary-line"
-                            type="secondary"
-                        >
-                            Awaiting staff confirmation
-                        </Typography.Text>
-                    </div>
-                ) : (
-                    <Typography.Text type="secondary">—</Typography.Text>
                 ),
-        },
-        {
-            title: 'Action',
-            key: 'action',
-            align: 'center',
-            fixed: 'right',
-            width: 230,
-            render: (_, loan) => (
-                <LoanAction
-                    canRenew={canRenew}
-                    canReturn={canReturn}
-                    loan={loan}
-                    onRenew={onRenew}
-                    onReturn={onReturn}
-                />
-            ),
-        },
-    ], [canRenew, canReturn, filters, onRenew, onReturn]);
+            },
+            {
+                title: 'Book',
+                key: 'book_title',
+                sorter: true,
+                sortOrder: getSortOrder(filters, 'book_title'),
+                width: 270,
+                render: (_, loan) => (
+                    <div className="ws-cell-stack">
+                        <span className="ws-cell-primary">
+                            {loan.book.title}
+                        </span>
+                        <span className="ws-cell-mono">
+                            ISBN {loan.book.isbn}
+                        </span>
+                    </div>
+                ),
+            },
+            {
+                title: 'Status',
+                key: 'status',
+                width: 168,
+                render: (_, loan) => (
+                    <div className="ws-cell-stack">
+                        <LoanStatusPill status={loan.status} />
+                        {loan.renewal_count > 0 ? (
+                            <span className="ws-cell-secondary">
+                                Renewed {loan.renewal_count}{' '}
+                                {loan.renewal_count === 1 ? 'time' : 'times'}
+                            </span>
+                        ) : null}
+                    </div>
+                ),
+            },
+            {
+                title: 'Due date',
+                key: 'due_at',
+                sorter: true,
+                sortOrder: getSortOrder(filters, 'due_at'),
+                width: 150,
+                render: (_, loan) => {
+                    const overdueDays =
+                        loan.is_overdue && !loan.returned_at
+                            ? getOverdueDays(loan.due_at)
+                            : null;
+
+                    return (
+                        <div className="ws-cell-stack">
+                            <span
+                                className={`ws-cell-date${loan.is_overdue && !loan.returned_at ? ' is-overdue' : ''}`}
+                            >
+                                {formatDate(loan.due_at)}
+                            </span>
+                            {overdueDays ? (
+                                <span className="ws-cell-overdue-meta">
+                                    {overdueDays}d overdue
+                                </span>
+                            ) : (
+                                <span className="ws-cell-secondary">
+                                    Issued {formatDate(loan.issued_at)}
+                                </span>
+                            )}
+                        </div>
+                    );
+                },
+            },
+            {
+                title: 'Activity',
+                key: 'returned_at',
+                sorter: true,
+                sortOrder: getSortOrder(filters, 'returned_at'),
+                width: 195,
+                render: (_, loan) => {
+                    if (loan.returned_at) {
+                        return (
+                            <div className="ws-cell-stack">
+                                <span className="ws-cell-date">
+                                    {formatDateTime(loan.returned_at)}
+                                </span>
+                                <span className="ws-cell-secondary">
+                                    Returned by{' '}
+                                    {loan.returned_by ?? 'Unknown staff'}
+                                </span>
+                            </div>
+                        );
+                    }
+
+                    if (loan.return_requested_at) {
+                        return (
+                            <div className="ws-cell-stack">
+                                <span className="ws-cell-date">
+                                    {formatDateTime(loan.return_requested_at)}
+                                </span>
+                                <span className="ws-cell-attention-meta">
+                                    Awaiting physical check-in
+                                </span>
+                            </div>
+                        );
+                    }
+
+                    return (
+                        <div className="ws-cell-stack">
+                            <span className="ws-cell-date">
+                                {formatDateTime(loan.issued_at)}
+                            </span>
+                            <span className="ws-cell-secondary">
+                                Issued by {loan.issued_by ?? 'Unknown staff'}
+                            </span>
+                        </div>
+                    );
+                },
+            },
+            {
+                title: 'Action',
+                key: 'action',
+                align: 'right',
+                fixed: 'right',
+                width: 190,
+                render: (_, loan) => (
+                    <LoanAction
+                        maxRenewals={maxRenewals}
+                        renewalDays={renewalDays}
+                        canRenew={canRenew}
+                        canReturn={canReturn}
+                        loan={loan}
+                        onRenew={onRenew}
+                        onReturn={onReturn}
+                    />
+                ),
+            },
+        ],
+        [canRenew, canReturn, filters, onRenew, onReturn, maxRenewals, renewalDays],
+    );
 
     const isFiltered = Boolean(filters.search?.trim() || filters.status);
 
@@ -259,14 +319,33 @@ export default function LoanTable({
                 <MobileRecord
                     title={loan.book.title}
                     subtitle={`${loan.member.name} · ${loan.member.member_number}`}
-                    status={<Tag color={statusColors[loan.status]}>{statusLabels[loan.status] ?? 'Unknown'}</Tag>}
+                    status={<LoanStatusPill status={loan.status} />}
                     details={[
                         { label: 'Due', value: formatDate(loan.due_at) },
                         { label: 'Issued', value: formatDateTime(loan.issued_at) },
                         { label: 'ISBN', value: loan.book.isbn },
-                        ...(loan.return_requested_at && !loan.returned_at ? [{ label: 'Return requested', value: formatDateTime(loan.return_requested_at) }] : []),
+                        ...(loan.return_requested_at && !loan.returned_at
+                            ? [
+                                  {
+                                      label: 'Return requested',
+                                      value: formatDateTime(
+                                          loan.return_requested_at,
+                                      ),
+                                  },
+                              ]
+                            : []),
                     ]}
-                    actions={<LoanAction canRenew={canRenew} canReturn={canReturn} loan={loan} onRenew={onRenew} onReturn={onReturn} />}
+                    actions={
+                        <LoanAction
+                            canRenew={canRenew}
+                            canReturn={canReturn}
+                            loan={loan}
+                            onRenew={onRenew}
+                            onReturn={onReturn}
+                            maxRenewals={maxRenewals}
+                            renewalDays={renewalDays}
+                        />
+                    }
                 />
             )}
             emptyText={
@@ -278,7 +357,7 @@ export default function LoanTable({
             meta={meta}
             pluralName="loans"
             rowClassName={(loan) => `loan-row loan-row-${loan.status}`}
-            scrollX={1290}
+            scrollX={1160}
             singularName="loan"
             onPageChange={onPageChange}
             onTableChange={onTableChange}

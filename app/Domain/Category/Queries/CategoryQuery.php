@@ -69,4 +69,18 @@ class CategoryQuery extends TableQuery
             ->orderBy('name')
             ->get();
     }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    public function getPopularWithBookCounts(int $limit = 8): Collection
+    {
+        return Category::query()
+            ->select(['id', 'name'])
+            ->withCount('books')
+            ->orderByDesc('books_count')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+    }
 }

@@ -1,0 +1,22 @@
+{
+  "allowUncovered": true,
+  "regions": [
+    { "id": "nav-brand", "kind": "chrome", "grid": "A0:B0", "note": "Rimbun open-book-and-leaf emblem and bold wordmark on warm manila nav bar" },
+    { "id": "nav-links", "kind": "control", "grid": "D0:G0", "note": "Top navigation links Catalogue, Community, For Schools" },
+    { "id": "nav-actions", "kind": "control", "grid": "I0:J0", "note": "Sign in text action and solid Prussian blue Create account button" },
+    { "id": "hero-headline", "kind": "text", "grid": "A1:F2", "note": "Bold condensed display headline: Every shelf in view, from borrow to return." },
+    { "id": "hero-subcopy", "kind": "text", "grid": "A2:F3", "note": "Two-line body copy describing live school books, digital card, community, and desk returns" },
+    { "id": "entry-ledger-box", "kind": "control", "grid": "H1:J3", "note": "Prussian-bordered borrower entry ledger card with monospace live counts and Sign in plus Create member account buttons" },
+    { "id": "book-slot-1", "kind": "control", "box": { "x": 0.175, "y": 0.398, "w": 0.114, "h": 0.272 }, "note": "Dynamic live catalogue book cover slot 1 bound to featuredBooks[0] cover media" },
+    { "id": "book-slot-2", "kind": "control", "box": { "x": 0.353, "y": 0.398, "w": 0.114, "h": 0.272 }, "note": "Dynamic live catalogue book cover slot 2 bound to featuredBooks[1] cover media" },
+    { "id": "book-slot-3", "kind": "control", "box": { "x": 0.532, "y": 0.398, "w": 0.114, "h": 0.272 }, "note": "Dynamic live catalogue book cover slot 3 bound to featuredBooks[2] cover media" },
+    { "id": "book-slot-4", "kind": "control", "box": { "x": 0.711, "y": 0.398, "w": 0.114, "h": 0.272 }, "note": "Dynamic live catalogue book cover slot 4 bound to featuredBooks[3] cover media" },
+    { "id": "shelf-ledge", "kind": "plate", "box": { "x": 0.12, "y": 0.642, "w": 0.76, "h": 0.072 }, "note": "Warm meranti timber library shelf ledge supporting the four live catalogue books" },
+    { "id": "slip-1", "kind": "control", "grid": "B7:C8", "note": "Ruled manila due-date slip card for Kesusasteraan with ISBN and tilted green AVAILABLE 3 COPIES rubber stamp" },
+    { "id": "slip-2", "kind": "control", "grid": "D7:E8", "note": "Ruled manila due-date slip card for Sains with ISBN and tilted vermilion ON LOAN rubber stamp" },
+    { "id": "slip-3", "kind": "control", "grid": "F7:G8", "note": "Ruled manila due-date slip card for Fiksyen with ISBN and tilted green AVAILABLE 5 COPIES rubber stamp" },
+    { "id": "slip-4", "kind": "control", "grid": "H7:I8", "note": "Ruled manila due-date slip card for Sejarah with ISBN and tilted green AVAILABLE 2 COPIES rubber stamp" },
+    { "id": "band-community", "kind": "text", "grid": "A9:E9", "note": "Left lower ledger band heading 01 / STUDENT READING COMMUNITY and short description" },
+    { "id": "band-desk", "kind": "text", "grid": "F9:J9", "note": "Right lower ledger band heading 02 / STAFF CIRCULATION DESK and short description" }
+  ]
+}

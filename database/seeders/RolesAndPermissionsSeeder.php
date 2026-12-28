@@ -43,6 +43,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'loans.issue',
             'loans.return',
             'loans.renew',
+            'loans.send-reminders',
             'community.posts.moderate',
             'reports.view',
             'reports.export',
@@ -55,6 +56,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'users.roles.update',
             'cms.view',
             'cms.update',
+            'cms.publish',
+            'circulation.settings.update',
         ];
 
         foreach ([...$memberPermissions, ...$staffPermissions, ...$adminPermissions] as $permission) {

@@ -3,6 +3,7 @@
 namespace App\Domain\Loan\Actions;
 
 use App\Domain\Book\Models\Book;
+use App\Domain\Loan\Models\CirculationSetting;
 use App\Domain\Loan\Models\Loan;
 use App\Domain\Member\Models\Member;
 use App\Domain\User\Models\User;
@@ -63,6 +64,13 @@ class IssueLoanAction
             if ($member->hasOverdueLoans()) {
                 throw ValidationException::withMessages([
                     'member_number' => 'This member must return overdue books before borrowing another book.',
+                ]);
+            }
+
+            $limit = CirculationSetting::current()->max_outstanding_loans;
+            if ($limit !== null && $member->loans()->whereNull('returned_at')->count() >= $limit) {
+                throw ValidationException::withMessages([
+                    'member_number' => "This member has reached the limit of {$limit} outstanding loans. Pending returns count until staff confirms receipt.",
                 ]);
             }
 

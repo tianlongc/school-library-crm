@@ -27,6 +27,7 @@ class LoanReportResource extends JsonResource
             'issued_at' => $this->issued_at?->toIso8601String(),
             'due_at' => $this->due_at?->toIso8601String(),
             'overdue_days' => (int) $this->due_at->diffInDays(now()),
+            'overdue_reminder_queued_at' => $this->overdue_reminder_queued_at?->toIso8601String(),
         ];
     }
 }

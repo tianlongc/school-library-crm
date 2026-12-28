@@ -7,16 +7,21 @@ import { jsonRequest } from '@/Utils/jsonRequest';
 import { getRequestErrorMessage } from '@/Utils/requestErrorMessage';
 import PlusOutlined from '@ant-design/icons/PlusOutlined';
 import { Head, usePage } from '@inertiajs/react';
-import { Alert, App as AntdApp, Button, Card, Flex, Select } from 'antd';
+import { Alert, App as AntdApp, Button } from 'antd';
 import { useEffect } from 'react';
 import LoanTable from './Components/LoanTable';
 
-const statusOptions = [
-    { value: '', label: 'All loans' },
-    { value: 'active', label: 'Active' },
-    { value: 'overdue', label: 'Overdue' },
-    { value: 'return_requested', label: 'Return requested' },
-    { value: 'returned', label: 'Returned' },
+const workflowTabs = [
+    { value: '', key: 'all', label: 'All' },
+    {
+        value: 'return_requested',
+        key: 'return_requested',
+        label: 'Return requested',
+        tone: 'attention',
+    },
+    { value: 'overdue', key: 'overdue', label: 'Overdue', tone: 'urgent' },
+    { value: 'active', key: 'active', label: 'Active' },
+    { value: 'returned', key: 'returned', label: 'Returned' },
 ];
 
 const dateFormatter = new Intl.DateTimeFormat('en-MY', {
@@ -49,6 +54,9 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
         queryRouteName: 'staff.loans.query',
     });
 
+    const activeStatus = filters.status ?? '';
+    const statusCounts = loans.meta?.status_counts ?? {};
+
     useEffect(() => {
         const interval = window.setInterval(() => {
             if (!loading && document.visibilityState === 'visible') {
@@ -60,12 +68,13 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
     }, [failureCount, loading, refreshSilently]);
 
     const confirmRenew = (loan) => {
+        const rules = loans.meta.circulation_settings;
         modal.confirm({
             title: 'Renew this loan?',
             content: `${loan.book.title} for ${loan.member.name} is currently due ${formatDate(
                 loan.due_at,
-            )}. Renewal adds 14 days to the current due date and can only be used once.`,
-            okText: 'Renew for 14 days',
+            )}. Renewal adds ${rules.renewal_period_days} days to the current due date. This loan has used ${loan.renewal_count ?? 0} of ${rules.max_renewals} permitted renewals.`,
+            okText: `Renew for ${rules.renewal_period_days} days`,
             cancelText: 'Keep current due date',
             async onOk() {
                 try {
@@ -76,15 +85,15 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
 
                     message.success(payload.message);
                     await refresh();
-                } catch (error) {
+                } catch (requestError) {
                     message.error(
                         getRequestErrorMessage(
-                            error,
+                            requestError,
                             'The loan could not be renewed. Try again.',
                         ),
                     );
 
-                    throw error;
+                    throw requestError;
                 }
             },
         });
@@ -111,15 +120,15 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
 
                     message.success(payload.message);
                     await refresh();
-                } catch (error) {
+                } catch (requestError) {
                     message.error(
                         getRequestErrorMessage(
-                            error,
+                            requestError,
                             'The return could not be confirmed. Try again.',
                         ),
                     );
 
-                    throw error;
+                    throw requestError;
                 }
             },
         });
@@ -134,45 +143,68 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
                     auth.can.issueLoans ? (
                         <InertiaButton
                             href={route('staff.loans.create')}
-                            icon={<PlusOutlined />}
+                            icon={<PlusOutlined aria-hidden="true" />}
                             type="primary"
                         >
                             Issue loan
                         </InertiaButton>
                     ) : undefined
                 }
-                description="Issue books, watch due dates, and confirm received returns from one circulation ledger."
-                eyebrow="Circulation"
+                description="Manage active borrowing, overdue follow-ups, and physical return confirmations."
                 title="Loans"
             />
 
-            <Card
-                className="directory-card loan-ledger-card"
-                extra={
-                    <Flex gap={8} wrap>
-                        <Select
-                            aria-label="Filter loans by status"
-                            onChange={(status) => setFilter('status', status)}
-                            options={statusOptions}
-                            style={{ minWidth: 140 }}
-                            value={filters.status ?? ''}
-                        />
+            <section
+                className="ws-panel loan-ledger-card"
+                aria-label="Circulation ledger"
+            >
+                <div className="ws-toolbar">
+                    <div
+                        className="ws-filter-tabs"
+                        role="tablist"
+                        aria-label="Filter loans by workflow state"
+                    >
+                        {workflowTabs.map((tab) => {
+                            const isSelected = activeStatus === tab.value;
+                            const count = statusCounts[tab.key];
+                            const hasCount = typeof count === 'number';
+                            const toneClass =
+                                hasCount && count > 0 && tab.tone
+                                    ? ` is-${tab.tone}`
+                                    : '';
 
+                            return (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isSelected}
+                                    className={`ws-filter-tab${isSelected ? ' is-active' : ''}`}
+                                    onClick={() => setFilter('status', tab.value)}
+                                >
+                                    <span>{tab.label}</span>
+                                    {hasCount && (
+                                        <span
+                                            className={`ws-filter-count${toneClass}`}
+                                        >
+                                            {count}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="ws-toolbar-search">
                         <TableSearchInput
                             ariaLabel="Search loans"
                             onChange={setSearch}
-                            placeholder="Member, book or ISBN"
+                            placeholder="Search member, book, or ISBN"
                             value={search}
                         />
-                    </Flex>
-                }
-                styles={{ body: { padding: 0 } }}
-                title={
-                    <span>
-                        Circulation ledger
-                    </span>
-                }
-            >
+                    </div>
+                </div>
+
                 {error && (
                     <Alert
                         className="loan-ledger-alert"
@@ -191,6 +223,7 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
                         }
                     />
                 )}
+
                 <LoanTable
                     canRenew={auth.can.renewLoans}
                     canReturn={auth.can.returnLoans}
@@ -203,7 +236,7 @@ export default function Index({ filters: initialFilters, loans: initialLoans }) 
                     onReturn={confirmReturn}
                     onTableChange={handleTableChange}
                 />
-            </Card>
+            </section>
         </StaffLayout>
     );
 }
